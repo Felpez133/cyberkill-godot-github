@@ -1,0 +1,115 @@
+CYBERKILL — V17: PUNK, TECLADO/CONTROLE, PAINEL DE COMANDOS, MISSÃO E FUNDO DO SUBMUNDO
+=======================================================================================
+*** NADA FOI EXECUTADO NO GODOT (não havia o executável aqui). Só revisão estática: sintaxe, ***
+*** referências ExtResource/SubResource, caminhos de arquivos. Teste cada item abaixo.       ***
+Copie por cima do projeto (já com a V16). FAÇA BACKUP. Abra no Godot 4.7 e deixe reimportar.
+Esta etapa é aplicada sobre a V16 (dificuldades, checkpoint, porta do Level 1 Cut e Dummy).
+
+ARQUIVOS CRIADOS
+  systems/input_hints.gd             autoload InputHints: detecção teclado/controle + nomes/ícones
+  systems/input_prompt_label.gd      Label cujo texto usa {interact} etc. e se atualiza sozinho
+  systems/underground_background.gd  fundo de tijolos do submundo (gerado por código)
+  UI/command_panel.gd / .tscn        painel fixo de comandos do tutorial
+ARQUIVOS MODIFICADOS (alterações pontuais)
+  project.godot            + autoload InputHints (antes do Narrator)
+  Narrator/narrator.gd     Punk (retrato + nome), delay de 1,5 s, controle, textos por dispositivo
+  tutorial.gd              diálogos passam pela Punk; apresentação inicial; textos resumidos; painel
+  world_map.gd             fala da cidade (Punk) e aparição da missão
+  UI/mission_hud.gd/.tscn  nova missão "entrar_porta" e escolha das linhas mostradas
+  node_2d.tscn             MissionHUD (escondido até a Punk falar) e Label do prompt com {interact}
+  BuildingInterior.tscn    MissionHUD e portais com Completes Mission
+  Interior/interior_door.gd  + Completes Mission (conclui a missão ao chegar perto do portal)
+  Interior/interior_portal.tscn, interior_exit_door.tscn, PowerUps/*.tscn, level-1-cut.tscn,
+  Level01Entrance.tscn     textos de prompt/dicas com {interact}/{jump}; fundo do submundo
+  PowerUps/powerup_pickup.gd, weapon_pickup.gd, Doors/one_way_door.gd, interactive_button.gd
+                           prompts passam por InputHints.bind_prompt (1 a 3 linhas cada)
+
+1) PUNK NOS DIÁLOGOS
+  O sistema de falas é o mesmo autoload "Narrator" (nome mantido para nada quebrar). Agora mostra o
+  retrato da Punk (sprites/personagens beta/2 Punk/Punk_idle.png, recortada no busto, animada) e o
+  nome "Punk". A letra "N" e o texto "NARRADORA" foram removidos (o fallback agora é "P").
+  O visual do painel (cores, bordas, posição) não mudou.
+  APRESENTAÇÃO: a Punk se apresenta antes de qualquer instrução: no tutorial ("Oi, Biker! Eu sou a Punk
+  e vou te guiar...") e a fala da cidade foi ajustada para "Sou eu de novo, a Punk...".
+  TUTORIAL: o painel próprio do tutorial (título + botão) foi trocado pelas falas da Punk, para ter um só
+  sistema de diálogo (retrato, delay e dispositivo). Os títulos ("MOVIMENTAÇÃO", "DASH"...) e os botões
+  ("ENTENDI", "VOU TENTAR") deixaram de existir; avança-se com os mesmos comandos de qualquer fala.
+  DELAY: em CADA fala não dá para pular (nem completar a digitação) nos primeiros 1,5 s
+  (Narrator.SKIP_DELAY). Nesse tempo o aviso mostra "..." e depois "E / ENTER / CLIQUE ▶" (teclado)
+  ou "A / B ▶" (controle). O delay usa o tempo real do _process (funciona com o jogo pausado),
+  vale para teclado, mouse e controle, e depois dele qualquer botão avança. O diálogo não tem
+  tempo limite: quem decide avançar é o jogador; nada trava depois dos 1,5 s.
+
+2) DETECÇÃO TECLADO/CONTROLE (autoload InputHints)
+  Guarda o ÚLTIMO dispositivo usado: tecla/mouse = teclado; botão ou analógico/gatilho (acima de
+  50%, para ignorar "drift") = controle. Detecta Xbox x PlayStation pelo nome do controle (outros
+  usam nomes Xbox). Sinal device_changed(is_gamepad). Os nomes e ícones vêm do InputMap do projeto
+  (se você mudar as teclas, tudo acompanha).
+  Textos: use {move} {jump} {dash} {attack} {interact} (ex.: "Aperte {interact}"). Viram "E", "ESPAÇO",
+  "A e D", "SHIFT", "BOTÃO ESQUERDO DO MOUSE" no teclado e "B", "A", "ANALÓGICO ESQUERDO", "RT",
+  "X" no controle Xbox (CRUZ, BOLINHA, QUADRADO, R2... no PlayStation).
+  Onde já vale: falas da Punk (tutorial, cidade, dicas de dificuldade, fase 1), todos os avisos
+  "E — ..." dos objetos (portas, botões, power-ups, arma, portais) e o aviso da porta da cidade.
+  Trocar de dispositivo no meio da fala ou com um aviso na tela refaz o texto na hora.
+
+3) PAINEL DE COMANDOS DO TUTORIAL (UI/command_panel.tscn)
+  Canto esquerdo, centro vertical, pequeno, translúcido, com imagens de UI/keys/all (variante
+  "_light"). Começa com Andar, Pular e Interagir (já explicados pela Punk); "Dash" entra quando o
+  jogador chega ao buraco (etapa Dash); "Atacar" entra quando ele pega a arma (PlayerData.has_weapon).
+  Teclado: A D / ESPAÇO / E / SHIFT / mouse. Controle: analógico / A / B / RT / X (ícones PS5 se for PlayStation).
+  Nota: a pasta existe como "UI/keys/all" (minúsculo); usei esse caminho.
+
+4) TEXTO DO TUTORIAL
+  "Texto antes da explicação do Dash": resumi as duas falas que vêm antes dele (A CAIXA e WALL JUMP),
+  sem tirar informação: a primeira caiu de dois parágrafos longos para dois curtos; a do Wall Jump
+  também. O texto do Dash e os demais ficaram iguais (só com as chaves {…}). Se você quis dizer outra
+  fala, me avise qual.
+
+5) MISSÃO "Entre na porta e encontre o portal das fases."
+  O "Note2D" que entendi é a cidade (node_2d.tscn). Ela não tinha lista de missões, então instanciei a
+  que já existe (UI/mission_hud.tscn) com "Visible Missions = entrar_porta". Aparece DEPOIS da
+  introdução da Punk na cidade; é concluída quando o jogador chega perto de um portal de fase no
+  interior do prédio (Interior/interior_door.gd > Completes Mission). A lista também aparece no
+  interior (para mostrar o [X]) e some da cidade quando concluída (Hide When Done). A fase 1 continua
+  com as suas 3 missões.
+
+6) FUNDO DO SUBMUNDO (systems/underground_background.gd)
+  Parede de tijolos velha: cores marrom/cinza apagadas, tijolos manchados e alguns buracos escuros,
+  gerada por código (sem arquivo novo). Fica na região y >= 820 do mundo (Region), com transição
+  suave de 180 px no topo. Está na Fase 1 completa (Level01Entrance) e no mapa menor (level-1-cut), na
+  árvore depois do céu/parallax e ANTES do mapa e do jogador (ordem de desenho correta). Move-se
+  com o mundo, como o cenário. Ajustes no Inspector do nó FundoSubmundo: Region, Fade Height,
+  Strength e Texture Override (para usar uma imagem sua). Não foi aplicado no tutorial, na cidade
+  nem na arena do boss (fase 2).
+
+7) DIFICULDADES
+  Nada do que a V16 fez foi mudado. Fácil continua com dicas explicativas e todas as setas; Médio com
+  introduções curtas. O painel de comandos e a Punk valem nas duas.
+
+RECURSOS REUTILIZADOS
+  Punk_idle.png; UI/keys/all (e_, a_, d_, space_text_, shift_, left_mouse_button_, leftstick_,
+  xbox_a/b/x_color_, xbox_rt_, ps5_cross/circle/square_color_, ps5_r2_ — todos _light.png);
+  UI/mission_hud.tscn; Narrator (painel e lógica); sprites de fundo da fase (inalterados).
+
+PROBLEMAS ENCONTRADOS / CORRIGIDOS
+  - O tutorial tinha um painel de diálogo próprio, separado do Narrator; foi unificado.
+  - Os avisos "E — ..." eram texto fixo (não mudavam com o controle); agora acompanham o dispositivo.
+  - A cidade (node_2d.tscn) tem uma instância "Checkpoint" que usa o checkpoint.tscn: desde a V16 ela
+    vira a placa nova. Se não quiser uma placa na cidade, apague o nó Checkpoint de lá.
+PENDENTE / ATENÇÃO
+  - Nos DIÁLOGOS e avisos o dispositivo aparece como NOME (E, B, RT...); as IMAGENS (ícones) só no
+    painel do tutorial. Colocar ícones dentro do texto exigiria trocar o Label por RichTextLabel.
+  - Controles Switch/outros usam nomes de Xbox. Os botões digitais do direcional não têm nome/ícone.
+  - A posição da região do submundo (y >= 820) é uma escolha minha; ajuste em Region.
+  - "Teste" do que você pediu: não foi possível rodar nada aqui.
+
+COMO TESTAR
+  1. Menu > novo jogo: tutorial. A Punk (retrato + "Punk") se apresenta antes de tudo. Tente pular
+     antes de 1,5 s: nada acontece; depois, pula com E/Enter/Espaço/clique e com A ou B no controle.
+  2. Teclado x controle: aperte uma tecla e depois um botão do controle (e volte): o aviso da fala, os
+     prompts dos objetos e o painel mudam sozinhos; as falas só mostram os comandos do dispositivo.
+  3. Painel: aparece à esquerda com Andar/Pular/Interagir; chegue no buraco (+Dash) e pegue a arma (+Atacar).
+  4. Fim do tutorial: Punk > escolha de dificuldade (V16) > cidade: Punk fala e a missão aparece.
+     Entre no prédio e chegue perto de um portal: a missão marca [X]; ao voltar à cidade ela não aparece.
+  5. Fase 1 (fácil e médio): desça abaixo da rua (y ~ 820): a parede de tijolos surge aos poucos e fica
+     atrás do mapa/jogador/inimigos; acima dela ainda aparece o céu e a cidade.

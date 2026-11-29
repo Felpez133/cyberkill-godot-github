@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Narradora participativa (autoload "Narrator").
+## Diálogos da PUNK (autoload "Narrator" — o nome do autoload foi mantido para não quebrar nada).
 ##
 ## Uso em qualquer script:
 ##     Narrator.say(["Primeira fala.", "Segunda fala."], "id_unico")
@@ -9,14 +9,25 @@ extends CanvasLayer
 ## Também dá para usar a cena Narrator/narrator_trigger.tscn: arraste para a fase,
 ## escreva as falas no Inspector e pronto.
 ##
-## Retrato: coloque uma imagem em res://Narrator/narradora.png (ela é carregada sozinha).
-## Avançar: E, Enter/Espaço ou clique esquerdo.
+## Retrato: a Punk (sprites/personagens beta/2 Punk/Punk_idle.png, recortada no busto e animada).
+## Para usar outra imagem, mude PORTRAIT_SHEET / PORTRAIT_REGION abaixo.
+## Avançar: E, Enter/Espaço, clique (teclado) ou A/B (controle) — só depois de SKIP_DELAY segundos
+## (1,5 s) em CADA fala, para dar tempo de começar a ler.
+## Os textos aceitam {interact} {jump} {move} {dash} {attack}: viram o nome da tecla/botão do
+## dispositivo que o jogador está usando (veja systems/input_hints.gd).
 
 signal dialogue_finished(id: String)
 
-const PORTRAIT_PATH := "res://Narrator/narradora.png"
+## Tempo mínimo (segundos) antes de poder pular cada fala.
+const SKIP_DELAY := 1.5
+## Punk: 4 quadros de 48x48; o recorte pega cabeça e busto.
+const PORTRAIT_SHEET := "res://sprites/personagens beta/2 Punk/Punk_idle.png"
+const PORTRAIT_FRAME_WIDTH := 48
+const PORTRAIT_FRAMES := 4
+const PORTRAIT_REGION := Rect2(0, 12, 28, 28)
+const PORTRAIT_FPS := 5.0
 
-@export var speaker_name := "NARRADORA"
+@export var speaker_name := "Punk"
 @export var chars_per_second := 45.0
 @export var pause_game := true
 
@@ -33,6 +44,10 @@ var text_label: Label
 var hint_label: Label
 var portrait_rect: TextureRect
 var portrait_fallback: ColorRect
+var portrait_atlas: AtlasTexture
+var portrait_time := 0.0
+var skip_delay_left := 0.0
+var current_raw := ""
 
 
 func _ready() -> void:
@@ -40,6 +55,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_ui()
 	root.hide()
+	InputHints.device_changed.connect(_on_device_changed)
 
 
 func say(lines: Array, id: String = "", force: bool = false) -> bool:
@@ -76,11 +92,13 @@ func _next_line() -> void:
 	else:
 		text = str(line)
 	name_label.text = speaker
-	text_label.text = text
+	current_raw = text
+	text_label.text = InputHints.format(text)
 	text_label.visible_characters = 0
 	typed_chars = 0.0
 	typing = true
-	hint_label.text = "E / ENTER / CLIQUE  ▶"
+	skip_delay_left = SKIP_DELAY
+	_update_hint()
 
 
 func _finish() -> void:
@@ -95,7 +113,14 @@ func _finish() -> void:
 
 
 func _process(delta: float) -> void:
-	if not active or not typing:
+	if not active:
+		return
+	_animate_portrait(delta)
+	if skip_delay_left > 0.0:
+		skip_delay_left = maxf(0.0, skip_delay_left - delta)
+		if skip_delay_left == 0.0:
+			_update_hint()
+	if not typing:
 		return
 	typed_chars += chars_per_second * delta
 	var total := text_label.get_total_character_count()
@@ -111,17 +136,44 @@ func _input(event: InputEvent) -> void:
 	var advance := false
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		advance = true
-	elif event is InputEventKey and event.pressed and not event.echo:
+	elif (event is InputEventKey or event is InputEventJoypadButton) and event.pressed and not event.is_echo():
 		if event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
 			advance = true
 	if not advance:
 		return
 	get_viewport().set_input_as_handled()
+	if skip_delay_left > 0.0:
+		return # delay obrigatório: ainda não pode pular esta fala
 	if typing:
 		text_label.visible_characters = -1
 		typing = false
 	else:
 		_next_line()
+
+
+## Aviso de como avançar (muda com o dispositivo; fica apagado durante o delay).
+func _update_hint() -> void:
+	if hint_label == null:
+		return
+	if skip_delay_left > 0.0:
+		hint_label.text = "..."
+	else:
+		hint_label.text = InputHints.advance_hint() + "  ▶"
+
+
+func _animate_portrait(delta: float) -> void:
+	if portrait_atlas == null:
+		return
+	portrait_time += delta
+	var frame := int(portrait_time * PORTRAIT_FPS) % PORTRAIT_FRAMES
+	portrait_atlas.region = Rect2(frame * PORTRAIT_FRAME_WIDTH + PORTRAIT_REGION.position.x, PORTRAIT_REGION.position.y, PORTRAIT_REGION.size.x, PORTRAIT_REGION.size.y)
+
+
+## Se o jogador trocar de teclado para controle (ou o contrário) no meio da fala, o texto é refeito.
+func _on_device_changed(_is_gamepad: bool) -> void:
+	if active:
+		text_label.text = InputHints.format(current_raw)
+		_update_hint()
 
 
 func _build_ui() -> void:
@@ -153,7 +205,7 @@ func _build_ui() -> void:
 	portrait_fallback.size = Vector2(110, 110)
 	panel.add_child(portrait_fallback)
 	var initial := Label.new()
-	initial.text = "N"
+	initial.text = "P"
 	initial.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	initial.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	initial.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -168,8 +220,12 @@ func _build_ui() -> void:
 	portrait_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	panel.add_child(portrait_rect)
-	if ResourceLoader.exists(PORTRAIT_PATH):
-		portrait_rect.texture = load(PORTRAIT_PATH)
+	portrait_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if ResourceLoader.exists(PORTRAIT_SHEET):
+		portrait_atlas = AtlasTexture.new()
+		portrait_atlas.atlas = load(PORTRAIT_SHEET)
+		portrait_atlas.region = PORTRAIT_REGION
+		portrait_rect.texture = portrait_atlas
 		portrait_fallback.hide()
 
 	name_label = Label.new()

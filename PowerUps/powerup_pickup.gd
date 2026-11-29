@@ -8,7 +8,7 @@ extends Area2D
 
 const DIALOG_SCRIPT := preload("res://PowerUps/powerup_dialog.gd")
 
-@export var prompt_text := "E  —  PEGAR POWER-UP"
+@export var prompt_text := "{interact}  —  PEGAR POWER-UP"
 ## Duração do efeito, em segundos.
 @export var duration := 20.0
 ## Animação de flutuar: altura (px) e tempo de cada subida/descida (s).
@@ -26,7 +26,7 @@ func _ready() -> void:
 	collision_layer = 0
 	collision_mask = 1
 	if prompt != null:
-		prompt.text = prompt_text
+		InputHints.bind_prompt(prompt, prompt_text)
 		prompt.hide()
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)

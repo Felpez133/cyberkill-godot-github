@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://NPCs/npc_garota.tscn" id="17_flf07"]
 [ext_resource type="Script" uid="uid://8lt3mtrqxw06" path="res://world_map.gd" id="17_world_map"]
 [ext_resource type="PackedScene" path="res://checkpoint.tscn" id="checkpoint_scene"]
+[ext_resource type="PackedScene" path="res://UI/mission_hud.tscn" id="50_missions"]
+[ext_resource type="Script" path="res://systems/input_prompt_label.gd" id="51_promptlabel"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_gt76g"]
 atlas = ExtResource("8_rj586")
@@ -141,6 +143,7 @@ position = Vector2(1450, 100)
 visible = false
 
 [node name="Label" type="Label" parent="CanvasLayer" unique_id=1206622810]
+script = ExtResource("51_promptlabel")
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -152,7 +155,7 @@ offset_right = 220.0
 offset_bottom = 28.0
 grow_horizontal = 2
 grow_vertical = 2
-text = "PRESSIONE \"E\" PARA ENTRAR"
+text = "PRESSIONE {interact} PARA ENTRAR"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -161,3 +164,8 @@ position = Vector2(123, 144)
 
 [node name="Player" parent="." unique_id=389633421 instance=ExtResource("8_4d7sh")]
 position = Vector2(-24, 7)
+
+[node name="MissionHUD" parent="." instance=ExtResource("50_missions")]
+visible = false
+visible_missions = PackedStringArray("entrar_porta")
+hide_when_done = true

@@ -1,7 +1,7 @@
 
 extends Area2D
 
-@export var prompt_text := "PRESSIONE E PARA PEGAR A ARMA"
+@export var prompt_text := "PRESSIONE {interact} PARA PEGAR A ARMA"
 ## Animação de flutuar (sobe e desce em loop até a arma ser pega).
 @export var bob_height := 5.0
 @export var bob_time := 0.9
@@ -16,7 +16,7 @@ func _ready() -> void:
 	body_exited.connect(_on_body_exited)
 
 	label = Label.new()
-	label.text = prompt_text
+	InputHints.bind_prompt(label, prompt_text)
 	label.position = Vector2(-100, -55)
 	label.visible = false
 	add_child(label)

@@ -10,7 +10,7 @@ signal activated
 
 enum Action { NONE, CHANGE_SCENE }
 
-@export var prompt_text := "E  —  DESTRAVAR"
+@export var prompt_text := "{interact}  —  DESTRAVAR"
 @export var activated_text := "DESTRAVADO!"
 @export var action: Action = Action.NONE
 @export_file("*.tscn") var target_scene := "res://node_2d.tscn"
@@ -55,7 +55,7 @@ func _ready() -> void:
 	if sprite != null:
 		sprite.modulate = locked_color
 	if prompt != null:
-		prompt.text = prompt_text
+		InputHints.bind_prompt(prompt, prompt_text)
 		prompt.hide()
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
@@ -76,7 +76,7 @@ func _on_body_exited(body: Node2D) -> void:
 func _update_prompt() -> void:
 	if prompt == null:
 		return
-	prompt.text = activated_text if used else prompt_text
+	InputHints.bind_prompt(prompt, activated_text if used else prompt_text)
 	prompt.visible = player_near
 
 
@@ -95,7 +95,7 @@ func _activate() -> void:
 	if sprite != null:
 		sprite.modulate = unlocked_color
 	if prompt != null:
-		prompt.text = activated_text
+		InputHints.bind_prompt(prompt, activated_text)
 		prompt.show()
 	activated.emit()
 	if mission_id != "":

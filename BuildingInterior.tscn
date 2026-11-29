@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://m3hbtu3vgbox" path="res://player.tscn" id="8_player"]
 [ext_resource type="PackedScene" path="res://Interior/interior_portal.tscn" id="9_portal"]
 [ext_resource type="PackedScene" path="res://Interior/interior_exit_door.tscn" id="10_exit"]
+[ext_resource type="PackedScene" path="res://UI/mission_hud.tscn" id="50_missions"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_qj72t"]
 texture = ExtResource("2_vo1l2")
@@ -111,11 +112,13 @@ text = "CYBERKILL  //  TERMINAL DE ACESSO"
 [node name="Portais" type="Node2D" parent="." unique_id=488488664]
 
 [node name="Portal_Fase1" parent="Portais" unique_id=1830664809 instance=ExtResource("9_portal")]
+completes_mission = "entrar_porta"
 position = Vector2(610, 615)
 target_scene = "res://Level01Entrance.tscn"
 title = "FASE 1  —  CIDADE"
 
 [node name="Portal_Fase2" parent="Portais" unique_id=1936162244 instance=ExtResource("9_portal")]
+completes_mission = "entrar_porta"
 position = Vector2(1080, 615)
 title = "FASE 2  —  BLOQUEADA"
 active = false
@@ -124,6 +127,7 @@ unlock_world_index = 1
 unlocked_title = "FASE 2"
 
 [node name="Portal_Fase3" parent="Portais" unique_id=1394101515 instance=ExtResource("9_portal")]
+completes_mission = "entrar_porta"
 position = Vector2(1550, 615)
 title = "FASE 3  —  BLOQUEADA"
 active = false
@@ -136,3 +140,6 @@ target_scene = "res://node_2d.tscn"
 
 [node name="Player" parent="." unique_id=1693971804 instance=ExtResource("8_player")]
 position = Vector2(110, 555)
+
+[node name="MissionHUD" parent="." instance=ExtResource("50_missions")]
+visible_missions = PackedStringArray("entrar_porta")

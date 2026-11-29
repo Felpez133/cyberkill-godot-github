@@ -1,6 +1,10 @@
 extends Node2D
 ## Tutorial do CyberKill.
 ##
+## Os diálogos agora são da PUNK (autoload Narrator: retrato, nome, delay de 1,5 s para pular e
+## textos que mudam conforme teclado/controle). Os textos usam {move} {jump} {interact} {dash}
+## {attack}. O painel de comandos fixo (UI/command_panel.tscn) mostra só o que já foi ensinado.
+##
 ## O cenário (chão, paredes e pilares no TileMapLayer), o jogador, a caixa do Wall Jump,
 ## a arma e os gatilhos de diálogo agora são NÓS da cena Tutorial.tscn: abra a cena no
 ## editor e mova/duplique tudo visualmente. Este script cuida só dos diálogos e do fluxo.
@@ -8,12 +12,9 @@ extends Node2D
 ## Gatilhos: filhos do nó "Triggers" (cena Tutorial/tutorial_trigger.tscn).
 ## Escolha a etapa de cada um no Inspector (propriedade "Stage").
 
-var dialogue_layer: CanvasLayer
-var dialogue_panel: Panel
-var dialogue_title: Label
-var dialogue_text: Label
-var dialogue_button: Button
 var pending_finish := false
+var command_panel: CanvasLayer
+var attack_command_added := false
 var shown_stages: Dictionary = {}
 var player_start := Vector2.ZERO
 var spike_lock := false
@@ -22,12 +23,26 @@ func _ready() -> void:
 	PlayerData.new_game()
 	_connect_triggers()
 	_connect_spikes()
-	_build_dialogue_ui()
-	_show_dialogue(
-		"TREINAMENTO // BIKER",
-		"Bem-vindo ao treinamento, Biker.\n\nUse A e D ou as setas para andar.\nUse ESPAÇO ou W para pular.\nAperte E para interagir com objetos.\n\nAvance pelo cenário para aprender as habilidades.",
-		"COMEÇAR"
-	)
+	_setup_command_panel()
+	Narrator.dialogue_finished.connect(_on_dialogue_finished)
+	# A Punk se apresenta ANTES de dar qualquer instrução.
+	_show_dialogue([
+		"Oi, Biker! Eu sou a Punk e vou te guiar durante o treinamento.",
+		"Ande com {move} e pule com {jump}. Para interagir com objetos, use {interact}.\n\nAvance pelo cenário que eu ensino o resto.",
+	])
+
+
+func _setup_command_panel() -> void:
+	command_panel = (load("res://UI/command_panel.tscn") as PackedScene).instantiate()
+	add_child(command_panel)
+	command_panel.call("set_commands", ["move", "jump", "interact"])
+
+
+func _process(_delta: float) -> void:
+	# O ataque só entra no painel depois que o jogador pega a arma.
+	if not attack_command_added and PlayerData.has_weapon and command_panel != null:
+		attack_command_added = true
+		command_panel.call("add_command", "attack")
 
 ## Espinhos do buraco (TileMapLayer2/Area2D): voltam o jogador ao começo SEM repetir os diálogos
 ## já mostrados e com um único aviso "tente de novo".
@@ -52,7 +67,7 @@ func _on_spikes_entered(body: Node2D) -> void:
 	var camera := body.get_node_or_null("Camera2D") as Camera2D
 	if camera != null:
 		camera.reset_smoothing()
-	_show_dialogue("TENTE DE NOVO", "Os espinhos te mandaram de volta ao começo.\n\nTente de novo!", "TENTAR DE NOVO")
+	_show_dialogue(["Os espinhos te mandaram de volta ao começo.\n\nTente de novo!"])
 	spike_lock = false
 
 func _connect_triggers() -> void:
@@ -71,58 +86,24 @@ func _on_trigger_entered(body: Node2D, stage: int) -> void:
 	shown_stages[stage] = true
 	match stage:
 		0:
-			_show_dialogue("MOVIMENTAÇÃO", "Você pode andar para a esquerda e para a direita com A/D ou as setas.\n\nPule com ESPAÇO para alcançar plataformas e evitar obstáculos.", "ENTENDI")
+			_show_dialogue(["Você pode andar para a esquerda e para a direita com {move}.\n\nPule com {jump} para alcançar plataformas e evitar obstáculos."])
 		1:
-			_show_dialogue("A CAIXA", "Encontrou uma caixa? Chegue perto e aperte E.\n\nEla vai explodir e revelar um pendrive. Chegue perto do pendrive e aperte E para pegá-lo e desbloquear o Wall Jump.", "VOU TENTAR")
+			# Texto resumido (antes era em dois parágrafos longos).
+			_show_dialogue(["Uma caixa! Chegue perto e aperte {interact}: ela explode e revela um pendrive.\n\nPegue o pendrive também com {interact} para desbloquear o Wall Jump."])
 		2:
 			if PlayerData.has_wall_jump:
-				_show_dialogue("WALL JUMP DESBLOQUEADO", "Agora encoste em uma parede e aperte ESPAÇO/W.\n\nO Biker será impulsionado para longe da parede. O salto pode ser repetido respeitando o pequeno intervalo.", "PRATICAR")
+				# Texto resumido.
+				_show_dialogue(["Wall Jump liberado! Encoste em uma parede e aperte {jump}: o Biker é impulsionado para longe dela.\n\nDá para repetir o salto, respeitando um pequeno intervalo."])
 			else:
-				_show_dialogue("DICA", "A habilidade Wall Jump ainda está bloqueada. Abra a caixa com E e pegue o pendrive (também com E) antes de tentar saltar nas paredes.", "CONTINUAR")
+				_show_dialogue(["A habilidade Wall Jump ainda está bloqueada. Abra a caixa com {interact} e pegue o pendrive (também com {interact}) antes de tentar saltar nas paredes."])
 		3:
-			_show_dialogue("PEGUE UMA ARMA", "A arma está logo adiante. Chegue perto e aperte E para pegá-la.\n\nSem arma, o Biker não tem ataque.", "CONTINUAR")
+			_show_dialogue(["A arma está logo adiante. Chegue perto e aperte {interact} para pegá-la.\n\nSem arma, o Biker não tem ataque."])
 		5:
-			_show_dialogue("DASH", "Esse buraco é largo demais para um pulo comum.\n\nPule e, no ar, aperte SHIFT para dar um DASH: um impulso rápido para a frente na direção em que você olha.\n\nVocê tem até 2 dashes antes de tocar o chão de novo (eles recarregam ao pisar). Cair nos espinhos te leva de volta ao começo.", "VOU TENTAR")
+			if command_panel != null:
+				command_panel.call("add_command", "dash")
+			_show_dialogue(["Esse buraco é largo demais para um pulo comum.\n\nPule e, no ar, aperte {dash} para dar um DASH: um impulso rápido para a frente na direção em que você olha.\n\nVocê tem até 2 dashes antes de tocar o chão de novo (eles recarregam ao pisar). Cair nos espinhos te leva de volta ao começo."])
 		4:
-			_show_dialogue("ATAQUE", "Agora que você tem uma arma, clique com o botão esquerdo do mouse para disparar.\n\nBoa! O treinamento terminou. Siga para a cidade quando estiver pronto.", "IR PARA A CIDADE", true)
-
-func _build_dialogue_ui() -> void:
-	dialogue_layer = CanvasLayer.new()
-	dialogue_layer.layer = 50
-	dialogue_layer.process_mode = Node.PROCESS_MODE_ALWAYS
-	add_child(dialogue_layer)
-
-	var shade := ColorRect.new()
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	shade.color = Color(0.005, 0.008, 0.025, 0.58)
-	dialogue_layer.add_child(shade)
-
-	dialogue_panel = Panel.new()
-	dialogue_panel.position = Vector2(65, 420)
-	dialogue_panel.size = Vector2(1030, 245)
-	dialogue_panel.add_theme_stylebox_override("panel", _panel_style())
-	dialogue_layer.add_child(dialogue_panel)
-
-	dialogue_title = Label.new()
-	dialogue_title.position = Vector2(28, 20)
-	dialogue_title.size = Vector2(970, 38)
-	dialogue_title.add_theme_font_size_override("font_size", 26)
-	dialogue_title.add_theme_color_override("font_color", Color(0.35, 0.9, 1.0))
-	dialogue_panel.add_child(dialogue_title)
-
-	dialogue_text = Label.new()
-	dialogue_text.position = Vector2(28, 68)
-	dialogue_text.size = Vector2(970, 112)
-	dialogue_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dialogue_text.add_theme_font_size_override("font_size", 18)
-	dialogue_text.add_theme_color_override("font_color", Color(0.94, 0.96, 1.0))
-	dialogue_panel.add_child(dialogue_text)
-
-	dialogue_button = Button.new()
-	dialogue_button.position = Vector2(790, 185)
-	dialogue_button.size = Vector2(205, 42)
-	dialogue_button.pressed.connect(_close_dialogue)
-	dialogue_panel.add_child(dialogue_button)
+			_show_dialogue(["Agora que você tem uma arma, use {attack} para disparar.\n\nBoa! O treinamento terminou. Siga para a cidade quando estiver pronto."], true)
 
 func _panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -132,18 +113,16 @@ func _panel_style() -> StyleBoxFlat:
 	style.set_corner_radius_all(8)
 	return style
 
-func _show_dialogue(title: String, message: String, button_text: String, finish: bool = false) -> void:
+## Mostra uma ou mais falas da Punk (Narrator). "finish" = é a última fala do tutorial: depois dela
+## vem a escolha de dificuldade.
+func _show_dialogue(lines: Array, finish: bool = false) -> void:
 	pending_finish = finish
-	dialogue_title.text = title
-	dialogue_text.text = message
-	dialogue_button.text = button_text
-	dialogue_layer.show()
-	get_tree().paused = true
+	Narrator.say(lines, "", true)
 
-func _close_dialogue() -> void:
-	get_tree().paused = false
-	dialogue_layer.hide()
+
+func _on_dialogue_finished(_id: String) -> void:
 	if pending_finish:
+		pending_finish = false
 		_show_difficulty_choice()
 
 

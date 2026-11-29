@@ -60,3 +60,11 @@ theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
 theme_override_font_sizes/font_size = 16
 text = "[   ]  BÔNUS: Derrotar inimigos (0/15)"
+
+[node name="EntrarPorta" type="Label" parent="Margin/Panel/Box"]
+visible = false
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 16
+text = "[   ]  Entre na porta e encontre o portal das fases."

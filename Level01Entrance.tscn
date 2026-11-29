@@ -27,6 +27,7 @@
 [ext_resource type="PackedScene" path="res://checkpoint.tscn" id="30_check"]
 [ext_resource type="PackedScene" path="res://systems/guide_arrow.tscn" id="31_arrow"]
 [ext_resource type="PackedScene" path="res://Narrator/difficulty_narrator_trigger.tscn" id="32_dnt"]
+[ext_resource type="Script" path="res://systems/underground_background.gd" id="60_underbg"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wqfht"]
 size = Vector2(55.19635, 217.68745)
@@ -149,6 +150,9 @@ position = Vector2(-132, 864.0001)
 scale = Vector2(5.3437505, 7.125001)
 texture = ExtResource("16_mqadr")
 
+[node name="FundoSubmundo" type="Node2D" parent="."]
+script = ExtResource("60_underbg")
+
 [node name="map" parent="." unique_id=1450266795 instance=ExtResource("1_56m0x")]
 
 [node name="Player" parent="." unique_id=2007473112 instance=ExtResource("2_player")]
@@ -171,13 +175,13 @@ position = Vector2(618, 1257)
 
 [node name="NarradoraInicio" parent="." unique_id=1439175515 instance=ExtResource("11_narrator")]
 position = Vector2(330, 560)
-lines = PackedStringArray("Muito bem, Biker. Esta é a Fase 1. Daqui para frente o caminho é fechado por portas e botões.", "Fique de olho nos avisos na tela: sempre que aparecer E, é porque dá para interagir com alguma coisa.", "Dizem que existe uma passagem secreta por aqui... Procure um botão e aperte E para destravar.")
+lines = PackedStringArray("Muito bem, Biker. Esta é a Fase 1. Daqui para frente o caminho é fechado por portas e botões.", "Fique de olho nos avisos na tela: sempre que aparecer {interact}, é porque dá para interagir com alguma coisa.", "Dizem que existe uma passagem secreta por aqui... Procure um botão e aperte {interact} para destravar.")
 narration_id = "fase1_inicio"
 size = Vector2(500, 400)
 
 [node name="NarradoraPorta" parent="." unique_id=440279090 instance=ExtResource("11_narrator")]
 position = Vector2(1090, 580)
-lines = PackedStringArray("Aquela porta só abre de um lado: o lado de cá. Chegue perto e aperte E.", "Se tentar abrir pelo outro lado, ela continua trancada.")
+lines = PackedStringArray("Aquela porta só abre de um lado: o lado de cá. Chegue perto e aperte {interact}.", "Se tentar abrir pelo outro lado, ela continua trancada.")
 narration_id = "fase1_porta"
 size = Vector2(220, 300)
 
@@ -421,5 +425,5 @@ lines_medium = PackedStringArray("Power-up: efeito temporário.")
 position = Vector2(453, 4160)
 narration_id = "dif_f1_caixa"
 size = Vector2(300, 200)
-lines_easy = PackedStringArray("Uma caixa! Chegue perto e aperte E para abri-la; pegue o pendrive com E para liberar o Wall Jump.")
-lines_medium = PackedStringArray("Caixa com um pendrive: abra com E.")
+lines_easy = PackedStringArray("Uma caixa! Chegue perto e aperte {interact} para abri-la; pegue o pendrive com {interact} para liberar o Wall Jump.")
+lines_medium = PackedStringArray("Caixa com um pendrive: abra com {interact}.")

@@ -6,7 +6,7 @@ extends Area2D
 ## Cena carregada ao apertar E dentro da área.
 @export_file("*.tscn") var target_scene: String = ""
 @export var title: String = "FASE"
-@export var prompt_text: String = "E  —  ENTRAR"
+@export var prompt_text: String = "{interact}  —  ENTRAR"
 ## Desmarque para deixar o portal bloqueado (aparece cinza e não funciona).
 @export var active: bool = true
 ## Duração do fade de saída (segundos).
@@ -15,6 +15,8 @@ extends Area2D
 ## (1 = Fase 2). Use junto com "Unlocked Title".
 @export var unlock_world_index: int = -1
 @export var unlocked_title: String = ""
+## Missão (id do UI/mission_hud.gd) concluída quando o jogador chega perto deste portal.
+@export var completes_mission: String = ""
 
 var player_inside := false
 
@@ -34,7 +36,7 @@ func _ready() -> void:
 		title_label.add_theme_color_override("font_color", color)
 	if prompt_label != null:
 		if prompt_text != "":
-			prompt_label.text = prompt_text
+			InputHints.bind_prompt(prompt_label, prompt_text)
 		prompt_label.hide()
 	monitoring = active
 	if active:
@@ -46,6 +48,8 @@ func _on_body_entered(body: Node2D) -> void:
 	if not body.is_in_group("player"):
 		return
 	player_inside = true
+	if completes_mission != "":
+		PlayerData.complete_mission(completes_mission)
 	if prompt_label != null:
 		prompt_label.show()
 	if body.has_method("set_near_portal"):

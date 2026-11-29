@@ -13,7 +13,7 @@ enum DoorSide { RIGHT, LEFT }
 
 ## Lado de onde a porta pode ser aberta (o jogador precisa estar desse lado).
 @export var open_side: DoorSide = DoorSide.LEFT
-@export var open_prompt := "E  —  ABRIR"
+@export var open_prompt := "{interact}  —  ABRIR"
 @export var locked_prompt := "TRANCADA DESTE LADO"
 @export var stay_open := true
 @export var close_delay := 1.5
@@ -63,10 +63,10 @@ func _update_prompt() -> void:
 		prompt.hide()
 		return
 	if _player_on_open_side():
-		prompt.text = open_prompt
+		InputHints.bind_prompt(prompt, open_prompt)
 		prompt.add_theme_color_override("font_color", Color(0.45, 0.95, 1.0))
 	else:
-		prompt.text = locked_prompt
+		InputHints.bind_prompt(prompt, locked_prompt)
 		prompt.add_theme_color_override("font_color", Color(1.0, 0.45, 0.45))
 	prompt.show()
 
