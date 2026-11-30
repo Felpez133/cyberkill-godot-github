@@ -1,8 +1,9 @@
 [gd_scene format=3 uid="uid://qjdv7op0tsba"]
 
-[ext_resource type="Script" uid="uid://dcbkvvyggfqnf" path="res://Enemies/enemy_base.gd" id="1_base"]
+[ext_resource type="Script" path="res://Enemies/enemy_cyborg.gd" id="1_base"]
 [ext_resource type="Texture2D" uid="uid://clvay37klf56n" path="res://sprites/inimigos/cyborg/Idle.png" id="2_idle"]
 [ext_resource type="Texture2D" uid="uid://lvtgt4el4ado" path="res://sprites/inimigos/cyborg/Walk.png" id="3_walk"]
+[ext_resource type="Texture2D" path="res://sprites/inimigos/cyborg/Attack.png" id="4_attack"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_enemycyborg_idle_0"]
 atlas = ExtResource("2_idle")
@@ -43,6 +44,18 @@ region = Rect2(192, 0, 48, 48)
 [sub_resource type="AtlasTexture" id="AtlasTexture_enemycyborg_walk_5"]
 atlas = ExtResource("3_walk")
 region = Rect2(240, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_enemycyborg_attack_0"]
+atlas = ExtResource("4_attack")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_enemycyborg_attack_1"]
+atlas = ExtResource("4_attack")
+region = Rect2(48, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_enemycyborg_attack_2"]
+atlas = ExtResource("4_attack")
+region = Rect2(96, 0, 48, 48)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_enemycyborg"]
 animations = [{
@@ -85,6 +98,20 @@ animations = [{
 "loop": 1,
 "name": &"walk",
 "speed": 9.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enemycyborg_attack_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enemycyborg_attack_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_enemycyborg_attack_2")
+}],
+"loop": false,
+"name": &"attack",
+"speed": 8.0
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
@@ -98,9 +125,15 @@ script = ExtResource("1_base")
 speed = 70.0
 patrol_distance = 160.0
 detection_radius = 240.0
-max_health = 4
+max_health = 5
 contact_range = 28.0
 recoil_distance = 56.0
+shoot_range = 260.0
+shoot_interval = 2.8
+shoot_windup = 0.14
+shoot_duration = 0.5
+bullet_speed = 250.0
+bullet_damage = 1
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=553936371]
 position = Vector2(9, -25)

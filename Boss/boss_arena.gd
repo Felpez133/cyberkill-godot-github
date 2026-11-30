@@ -18,6 +18,9 @@ signal luta_terminada
 @export var camera_pan_speed: float = 5.0
 ## Segundos entre a morte do boss e a câmera ser solta.
 @export var release_delay: float = 2.0
+## Se desligado, a câmera continua travada no centro e a porta continua fechada depois que o boss morre
+## (usado na fase 2: a sequência de encerramento assume daí).
+@export var release_on_boss_death: bool = true
 
 var _player: Node2D
 var _camera: Camera2D
@@ -80,6 +83,8 @@ func _start_fight(body: Node2D) -> void:
 
 
 func _on_boss_died() -> void:
+	if not release_on_boss_death:
+		return
 	await get_tree().create_timer(release_delay).timeout
 	_unlock_camera()
 	_set_door(false)

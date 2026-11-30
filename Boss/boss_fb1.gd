@@ -14,6 +14,9 @@ extends CharacterBody2D
 signal ativado
 signal vida_mudou(atual: float, maximo: float)
 signal boss_morreu
+## Emitido quando a animação de morte e o desaparecimento terminam (o boss some da cena logo depois).
+## A sequência final (Credits/ending_sequence.gd) começa aqui.
+signal boss_derrotado
 
 const BULLET_SCENE: PackedScene = preload("res://Boss/boss_bullet.tscn")
 
@@ -385,6 +388,7 @@ func _die() -> void:
 	var tween := create_tween()
 	tween.tween_property(sprite, "modulate:a", 0.0, 0.8)
 	await tween.finished
+	boss_derrotado.emit()
 	queue_free()
 
 

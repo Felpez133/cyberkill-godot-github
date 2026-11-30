@@ -1,0 +1,217 @@
+CYBERKILL — V18: NOTAS DE ATUALIZAÇÃO (ETAPAS 1, 2 E 3)
+======================================================
+*** O GODOT NÃO FOI EXECUTADO EM NENHUMA ETAPA (não havia o executável neste ambiente). ***
+Foi feita revisão estática: sintaxe e indentação dos scripts, parênteses, referências ExtResource/SubResource,
+caminhos de arquivos, e conferência de todas as chamadas a PlayerData/GameSettings/InputHints/Difficulty/Narrator/
+MusicManager/CreditsConfig contra o que cada um define. NADA aqui está "testado jogando". Teste cada item.
+Copie por cima do projeto (que já tem V16 e V17). FAÇA BACKUP. Abra no Godot 4.7 e deixe reimportar.
+
+======================================================================
+RESUMO DA ETAPA 3 (esta versão)
+======================================================================
+ARQUIVOS CRIADOS
+  Credits/credits_config.gd        TODOS os nomes/textos/cores/tempos dos créditos e do agradecimento
+  Credits/ending_sequence.gd       conduz a sequência de encerramento da fase 2
+  Enemies/enemy_cyborg.gd          Cyborg com tiro horizontal (estende o tanque)
+ARQUIVOS MODIFICADOS
+  game_settings.gd        cheats cannibal, rpg, levelup (morais removido)
+  player_data.gd          unlock_all_worlds() e reaplicação do levelup em new_game()
+  personagem.gd           skin cavaleiro/rato/original, restore_full_health(), controle por script
+  checkpoint.gd           restaura a vida ao ativar
+  Enemies/enemy_cyborg.tscn   script novo, animação "attack", vida 5, intervalo 2,8 s
+  Enemies/enemy_tank.tscn     vida 6 -> 5
+  Doors/closed_door.gd/.tscn  abertura com direção (padrão: para baixo)
+  interactive_button.gd       chama open_door() em portas que têm animação própria (3 linhas)
+  Boss/boss_fb1.gd            sinal boss_derrotado
+  Boss/boss_arena.gd          opção Release On Boss Death
+  level_2.tscn                nó EndingSequence e arena sem soltar a câmera
+  music_manager.gd            play_ending_music()
+  systems/underground_background.gd   desenho do bloco principal reforçado
+ARQUIVOS REMOVIDOS: nenhum.
+
+CHEATS (Configurações > campo de cheats; não diferenciam maiúsculas de minúsculas)
+  levelup  libera TODAS as fases (PlayerData.unlock_all_worlds). Não precisa concluir nada antes.
+           O PlayerData não é salvo em arquivo (nenhuma progressão é salva no jogo), então o desbloqueio dura
+           enquanto o jogo está aberto; como new_game() zera as fases, ele reaplica o levelup se o cheat estiver
+           ligado. Digitar de novo não desliga (as fases já estão liberadas). Obs.: só existem as fases 1 e 2;
+           o portal da Fase 3 continua sem cena de destino.
+  cannibal substitui "morais": faz exatamente o que o "morais" fazia (skin de rato, liga/desliga). "morais" agora
+           dá "Código inválido." (não é mais reconhecido).
+  rpg      skin de cavaleiro, liga/desliga. cannibal e rpg não ficam juntos (ligar um desliga o outro).
+  infi     (já existia) invencível.
+  SKIN DO CAVALEIRO — o caminho que você passou ("spites/personagem-beta/knight/sprites") NÃO existe. A pasta real é
+  "sprites/personagens beta/knight/Sprites". Quadros de 112x96, o cavaleiro olha para a direita. O jogador só usa as
+  animações idle, run e jump, então: idle = IDLE (14 quadros), run = RUN (8), jump = JUMP-START + JUMP-TRANSITION +
+  JUMP-FALL (9, uma vez). ATTACK 1-3, BLOCK, HURT e DEATH existem na pasta mas o jogador não tem essas animações,
+  então não foram ligados. A hitbox (CollisionShape2D) não muda; só o sprite (escala 1,05; pés alinhados à base
+  da hitbox). A troca acontece na hora (personagem.gd escuta GameSettings.cheats_changed). Atenção: as Configurações
+  só abrem no menu principal; por isso na prática a skin é aplicada ao carregar a fase.
+
+CYBORG (Enemies/enemy_cyborg.gd, tela Enemies/enemy_cyborg.tscn)
+  Antes ele não atirava. Agora: anda/patrulha como antes e ATIRA com o sistema do tanque (alcance, intervalo, pausa
+  de ataque, projétil Enemies/enemy_bullet.tscn), mas com tiro SÓ HORIZONTAL: a direção usa apenas o X do jogador
+  (direita = reto para a direita; esquerda = reto para a esquerda). A altura do jogador não muda a trajetória
+  (nada de mira diagonal nem perseguição vertical). Ele só atira com o jogador dentro do alcance horizontal
+  (260 px) e de uma faixa vertical de 170 px (para não atirar em outro andar) e sem parede no caminho.
+  Animação: usa Attack.png que já estava na pasta sprites/inimigos/cyborg (não criei nada). O arquivo tem 3 tiros
+  (frente, para baixo e para cima); usei só os 3 primeiros quadros (o tiro para a frente). O projétil sai no
+  quadro do clarão (Shoot Windup 0,14 s com 8 quadros/s). Depois volta ao idle/walk sozinho.
+  Intervalo entre tiros 2,8 s (o tanque tem 1,8 s); ao ver o jogador espera meio intervalo antes do 1º tiro.
+  O projétil ignora inimigos (não acerta o próprio Cyborg), some ao bater em parede/chão e depois de 2,5 s.
+  Velocidade de movimento não foi alterada (70).
+
+BALANCEAMENTO
+  Vida base (a dificuldade continua multiplicando por Difficulty: FÁCIL 60% arredondado para cima, MÉDIO 100%):
+    Robô Tanque: 6 -> 5      Cyborg: 4 -> 5
+    MÉDIO: Tanque 5, Cyborg 5.   FÁCIL: Tanque 3, Cyborg 3 (antes 4 e 3).
+  ATENÇÃO: como cada tiro tira 1 de vida, os números inteiros fizeram os dois ficarem IGUAIS (5). A mudança
+  seguiu o pedido de cada um em relação ao valor atual (tanque um pouco mais fraco, cyborg um pouco mais forte),
+  mas o tanque deixou de ter mais vida que o cyborg. Se quiser o tanque mais robusto, o jeito é subir o cyborg só
+  no MÉDIO ou dar dano reduzido ao tanque — me diga. Nenhum valor fixo foi colocado por cima da dificuldade.
+
+FUNDO DO SUBMUNDO NA FASE 1 DO FÁCIL
+  O mapa menor (level-1-cut.tscn, a Fase 1 do FÁCIL) JÁ tinha o nó FundoSubmundo desde a V17, com o mesmo script
+  (systems/underground_background.gd, a mesma textura gerada por código), antes do mapa e do jogador. Conferi que o
+  nó e a ordem de camadas estão corretos no seu arquivo. Como você não o viu, reforcei o desenho: o bloco principal
+  agora usa o ladrilho nativo do Godot (draw_texture_rect com tile). A versão MÉDIA e as outras fases não mudam
+  (o script é o mesmo e só aparece em y >= 820). Se ainda não aparecer, veja o Output por erros no script.
+
+PORTA DO NÍVEL FÁCIL
+  A única porta do FÁCIL é a PortaCubo (Doors/closed_door.tscn), aberta pelo botão BotaoPortaCubo. Antes ela só
+  piscava e sumia no lugar (não tinha lado), então não dava para "inverter" literalmente. Fiz assim:
+   - a porta agora RECOLHE na direção de "Open Direction" sem sair do espaço dela (encolhe até a borda daquele
+     lado), então não atravessa o cenário; a colisão some no fim da animação;
+   - padrão = DOWN (para baixo): é o lado contrário ao da porta de mão única da fase 1, que desliza para CIMA.
+   - para outro lado, mude Open Direction da PortaCubo para UP, LEFT ou RIGHT.
+  O botão, a câmera (a mesma apresentação) e o tempo (Vanish Time) não mudaram. O botão chama open_door() se a porta
+  tiver; os outros botões e portas continuam como eram. Se "contrário" significava outra coisa, me diga.
+  Mantive a posição que você deu à PortaCubo no seu level-1-cut.tscn.
+
+CHECKPOINT: VIDA AO ATIVAR
+  Ao ativar um checkpoint a vida vai ao máximo do jogador (restore_full_health: health = max_health, atualiza os
+  corações) e o aviso na tela passa a dizer "CHECKPOINT REGISTRADO — VIDA RESTAURADA". Só na ativação: com a
+  placa já ativa, encostar de novo não faz nada. Ao recarregar depois de morrer, a placa nasce ativa sem efeitos.
+  Funciona nas duas dificuldades (usa o max_health do jogador). A placa e o salvamento não mudaram.
+
+ENCERRAMENTO DA FASE 2 (Credits/ending_sequence.gd, nó EndingSequence em level_2.tscn)
+  Ordem: (1) o boss morre (boss_morreu): o jogador já fica travado e invulnerável; (2) acaba a animação de morte e o
+  boss some (boss_derrotado, novo sinal) -> a sequência começa, uma única vez; (3) o personagem anda, com a física
+  e o chão normais, a partir de onde está até o CENTRO HORIZONTAL DA TELA (centro da câmera, que continua travada
+  no meio da arena porque a arena agora tem Release On Boss Death desligado); sem teletransporte; (4) para, fica
+  virado para a DIREITA em idle; (5) pausa de 0,8 s; (6) os créditos aparecem um bloco por vez, à direita da tela
+  (de frente para o personagem, sem cobri-lo) com fade, e a música começa junto com o 1º bloco; (7) a tela escurece
+  suavemente; (8) "OBRIGADO POR JOGAR!" aparece; (9) depois a mensagem complementar; (10) por fim o botão "VOLTAR AO
+  MENU" (a tela não reinicia sozinha). Se o personagem não conseguir chegar ao centro em 20 s (Walk Timeout), a
+  sequência segue mesmo assim.
+  Controle: personagem.gd ganhou begin_scripted_control()/end_scripted_control(): enquanto ligado, o jogador ignora
+  teclado/controle (andar, pular, dash, tiro e pausa) e só obedece scripted_direction. Só é ligado na sequência.
+  COMO EDITAR OS CRÉDITOS (tudo em Credits/credits_config.gd; nenhum outro script tem nomes):
+   - ENTRIES: lista de blocos {"role": "Função", "names": ["Nome", "Nome"]}. Os nomes atuais são PROVISÓRIOS
+     entre colchetes ([NOME DO GRUPO], [NOME]...). Troque pelos reais. Para adicionar alguém: mais um texto em
+     "names". Para uma função nova: copie uma linha {...} e mude role e names. Ordem da lista = ordem na tela.
+   - THANKS_TITLE / THANKS_SUBTITLE / MENU_BUTTON_TEXT: textos da tela de agradecimento.
+   - Tempos (ENTRY_FADE_IN, ENTRY_HOLD, DIM_TIME...), cores, tamanhos de fonte e a posição dos créditos
+     (CREDITS_LEFT/RIGHT/TOP/BOTTOM) também ficam lá.
+   - Para mudar a aparência (layout, animações) sem quebrar a ordem: edite _build_ui(), _play_credits() e
+     _show_thanks() em Credits/ending_sequence.gd; a ordem dos acontecimentos está em _run().
+   - Menu de destino: campo Menu Scene do nó EndingSequence (padrão res://Menu.tscn).
+  MÚSICA "happy end": *** NÃO FOI ENCONTRADA. *** A pasta sounds/happy end/ existe no seu zip mas está VAZIA, e não há
+  nenhum arquivo de áudio com esse nome no projeto. Não usei outra música no lugar. O código está pronto:
+  MusicManager.play_ending_music() procura em res://sounds/happy end/ o primeiro arquivo mp3/ogg/wav (dá preferência
+  a um nome com "happy"), faz um fade da música atual e toca a do final em loop, uma única vez (chamar de novo não
+  reinicia). Ao sair da cena do final a música normal volta no próximo jogo. Sem o arquivo, a sequência roda em
+  silêncio e o Output mostra um aviso. >>> Coloque o arquivo (ex.: "happy end.mp3") dentro de sounds/happy end/. <<<
+  Para usar outra música: troque o arquivo dessa pasta (ou mude ENDING_MUSIC_FOLDER em music_manager.gd).
+
+======================================================================
+ETAPA 2 (V17) — RESUMO
+======================================================================
+INTERFACE / NARRATIVA: o "Narrador" virou a PUNK (retrato recortado e animado de Punk_idle.png + nome "Punk"; o
+"N" foi removido). A Punk se apresenta antes das instruções (tutorial e cidade). Delay de 1,5 s para pular CADA fala
+(teclado, mouse e controle; o aviso mostra "..." e depois como avançar; não trava). Autoload InputHints detecta o
+último dispositivo (teclado/mouse x controle, Xbox x PlayStation) e troca textos, avisos e o painel na hora.
+Textos usam {move} {jump} {dash} {attack} {interact}. Prompts "E — ..." dos objetos acompanham o dispositivo.
+TUTORIAL: diálogos passam pela Punk; texto das falas A CAIXA e WALL JUMP (antes do Dash) resumido; painel fixo de
+comandos (UI/command_panel.tscn, imagens de UI/keys/all, canto esquerdo): Andar/Pular/Interagir; +Dash no buraco;
++Atacar ao pegar a arma.
+MISSÃO: "Entre na porta e encontre o portal das fases." na cidade (node_2d.tscn), reaproveitando UI/mission_hud;
+aparece depois da fala da Punk; concluída ao chegar perto de um portal no prédio.
+CENÁRIO: fundo de tijolos do submundo (systems/underground_background.gd), gerado por código, na fase 1 (médio e
+fácil), atrás do mapa e do jogador, só em y >= 820, com transição suave.
+
+======================================================================
+ETAPA 1 (V16) — RESUMO
+======================================================================
+DIFICULDADES: escolha FÁCIL/MÉDIO ao fim do tutorial, guardada em PlayerData.difficulty (classe Difficulty,
+systems/difficulty.gd). FÁCIL: mapa menor (level-1-cut), 8 inimigos, vida 60%, boss de 1 fase, todas as setas e dicas
+explicativas. MÉDIO: mapa completo, todos os inimigos, vida padrão, boss de 2 fases, só setas essenciais e dicas curtas.
+CHECKPOINT: placa estilo Sonic (checkpoint.tscn): gira, fogos, "CHECKPOINT!", aviso na tela; tela de morte com
+"ÚLTIMO CHECKPOINT". Colocados na fase 1 (4), no mapa menor (2) e antes da arena do boss (1).
+PORTA DO LEVEL 1 CUT: PortaCubo + BotaoPortaCubo (botão do Level 1, mesma animação de câmera) no túnel estreito.
+DUMMY: Enemies/enemy_dummy_tutorial.tscn (AnimatedSprite2D idle/hit/breaking), morre com 6 acertos, independente do BB9.
+BOSS DA DEMO (FB1) e VERITY: boss na arena da fase 2 com câmera fixa, colisão no tilemap; 4 Veritys e itens de vida na fase 1.
+
+======================================================================
+COMO SUBSTITUIR A PLACA DO CHECKPOINT POR UM AnimatedSprite2D
+======================================================================
+ A placa é desenhada por código no nó "Visual" (filho do Checkpoint), com polígonos, partículas ("Fireworks") e um
+ texto ("Tag"). Para usar sprites:
+  1. Abra checkpoint.tscn (ou a instância na fase). Selecione o nó Checkpoint > Adicionar nó filho >
+     AnimatedSprite2D. Deixe o nome EXATAMENTE "AnimatedSprite2D" (o script procura esse nome).
+  2. Posicione: os PÉS do sprite devem ficar na origem (0,0) do Checkpoint (é onde fica o chão; a placa de código
+     também tem a base em y=0). O jogador renasce de pé ao lado dessa origem.
+  3. No Inspector: Sprite Frames > Novo SpriteFrames. Abra o painel SpriteFrames, adicione as animações com ESTES nomes:
+       "inactive"  (loop LIGADO)    — placa parada, ainda não ativada;
+       "activate"  (loop DESLIGADO) — a animação que toca quando o jogador ativa (girar, acender...);
+       "active"    (loop LIGADO)    — placa já ativada (fica assim).
+     Arraste os quadros de cada sprite sheet para a animação e ajuste a velocidade (FPS). Se não criar "activate",
+     o script vai direto de "inactive" para "active".
+  4. Pronto — não precisa de código nem de conexão manual: ao existir o AnimatedSprite2D o script esconde o nó
+     "Visual", toca "inactive" ao carregar, toca "activate" quando o jogador ativa o checkpoint (função _set_active) e,
+     quando "activate" termina (sinal animation_finished, ligado pelo script), toca "active". Depois de aprovar o
+     resultado você pode apagar o nó "Visual".
+  5. O QUE CONTINUA FUNCIONANDO SOZINHO, porque está no script e não na arte: o registro do checkpoint (PlayerData:
+     posição, cena e id), o retorno ao último checkpoint depois da morte (personagem.gd _ready + botão "ÚLTIMO
+     CHECKPOINT"), a restauração da vida ao ativar (restore_full_health), os fogos (nó Fireworks), o texto "CHECKPOINT!"
+     (nó Tag) e o aviso na tela. Não renomeie o nó Checkpoint nem mude o script. Se quiser tirar os fogos ou o texto,
+     apague os nós Fireworks / Tag (o script ignora o que não existe).
+  6. O sinal checkpoint_reached(player) pode ser ligado a sons ou luzes pelo painel Nó.
+
+======================================================================
+SISTEMAS REVISADOS (revisão ESTÁTICA, sem executar)
+======================================================================
+ Dificuldades (escolha, PlayerData.difficulty, resolve_scene, vida via Difficulty.scaled_enemy_health, boss de 1 ou 2
+ fases): chamadas e definições conferem. Checkpoints (registro, vida cheia, retorno): conferem. Level 1 Cut (porta,
+ botão, câmera): conferem. Dummy, Cyborg, Tanque: scripts e cenas conferem. Punk, delay, detecção de dispositivo,
+ painel, missão, fundo: conferem. Encerramento: sinais boss_morreu/boss_derrotado, begin_scripted_control, MusicManager.
+ Nada disso foi executado no Godot.
+
+PROBLEMAS ENCONTRADOS E CORRIGIDOS NESTA ETAPA
+  - A pasta "happy end" estava vazia (não corrigível aqui: falta o arquivo).
+  - O caminho do cavaleiro informado não existia; usei o caminho real.
+  - O jogador não tinha como ser movido por script: adicionei scripted_control em personagem.gd.
+  - A arena soltava a câmera e abria a porta 2 s depois da morte do boss; agora é opcional (desligado na fase 2).
+  - O cheat de skin só era aplicado ao nascer; agora escuta GameSettings.cheats_changed.
+PENDENTE / ATENÇÃO
+  - Arquivo da música "happy end" ausente (ver acima).
+  - Tanque e Cyborg ficaram com a mesma vida (5) por causa dos números inteiros.
+  - "Lado contrário" da porta: interpretado como abrir para baixo (ver acima).
+  - Nada foi executado: colisão, física, animações, áudio, transições e cheats precisam ser testados jogando.
+  - A vida do Cyborg/Tanque no mapa menor (FÁCIL) caiu para 3 cada.
+
+======================================================================
+COMO TESTAR
+======================================================================
+ CHEATS: Menu > Configurações > campo de cheats: digite "levelup" (todas as fases ficam acesas no prédio: Fase 1 e 2
+  ativas já no início; a 3 não tem destino), "cannibal" (rato; "morais" deve dar "Código inválido."), "rpg" (cavaleiro:
+  ande, pule, dash, atire; a hitbox deve ser a mesma). Digite de novo para desligar rpg/cannibal.
+ CYBORG: aproxime-se de um Cyborg (fase 1 médio). Ele pára, toca o tiro e o projétil sai reto para o lado do jogador;
+  pule por cima e desvie; confira o intervalo (~2,8 s), o dano de 1 e que o projétil some na parede.
+ TANQUE/CYBORG: 5 tiros cada no MÉDIO, 3 no FÁCIL.
+ FUNDO: escolha FÁCIL, entre na fase 1 e desça abaixo de y ~ 820: parede de tijolos atrás de tudo.
+ PORTA: no FÁCIL, aperte o botão do túnel estreito: a câmera mostra a porta recolhendo para baixo e voltando.
+ CHECKPOINT: leve dano, passe numa placa nova (vida volta ao máximo + "VIDA RESTAURADA"); encoste de novo (nada);
+  morra e use ÚLTIMO CHECKPOINT.
+ ENCERRAMENTO: fase 2: derrote o boss: a animação de morte, o personagem anda até o centro da tela (no chão), pára
+  virado para a direita, créditos à direita, música (se o arquivo existir), tela escura, "OBRIGADO POR JOGAR!", a
+  mensagem, o botão VOLTAR AO MENU. Confira que nenhum comando mexe no personagem e que a sequência não repete.

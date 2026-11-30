@@ -39,6 +39,15 @@ func new_game() -> void:
 	missions_done = {}
 	enemies_killed = 0
 	returned_from_level = false
+	if GameSettings.cheat_levelup:
+		unlock_all_worlds()
+
+
+## Cheat "levelup": libera todas as fases. O PlayerData não é salvo em arquivo (some ao fechar o jogo);
+## por isso new_game() reaplica o cheat se ele estiver ligado no GameSettings.
+func unlock_all_worlds() -> void:
+	for i in world_unlocked.size():
+		world_unlocked[i] = true
 
 
 ## Libera um mundo (0 = Mundo 1, 1 = Mundo 2...). O portal do prédio acende sozinho.

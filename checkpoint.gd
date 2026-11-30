@@ -5,6 +5,8 @@ extends Area2D
 ##  - o checkpoint é registrado em PlayerData (posição, cena e id);
 ##  - a placa gira e muda de cor, e soltam-se fogos (nó "Fireworks");
 ##  - aparece "CHECKPOINT!" sobre a placa e um aviso no alto da tela.
+## A VIDA DO JOGADOR É RESTAURADA AO MÁXIMO (personagem.gd restore_full_health) no momento em que
+## o checkpoint é ativado — uma vez só: com a placa já ativa, encostar de novo não faz nada.
 ## Ao morrer, o botão "ÚLTIMO CHECKPOINT" da tela de morte recarrega a fase e o jogador
 ## nasce aqui (personagem.gd _ready). Sem checkpoint, ele volta ao ponto inicial da fase.
 ##
@@ -26,6 +28,7 @@ signal checkpoint_reached(player: Node2D)
 @export var inactive_color := Color(0.95, 0.25, 0.3)
 @export var active_color := Color(0.3, 0.95, 0.9)
 @export var notice_text := "CHECKPOINT REGISTRADO"
+@export var healed_text := "VIDA RESTAURADA"
 
 var is_active := false
 
@@ -66,8 +69,17 @@ func _on_body_entered(body: Node2D) -> void:
 	PlayerData.checkpoint_scene = get_tree().current_scene.scene_file_path
 	PlayerData.checkpoint_id = _key()
 	_set_active(true)
+	var healed := _restore_health(body)
 	checkpoint_reached.emit(body)
-	_show_screen_notice()
+	_show_screen_notice(healed)
+
+
+## Vida cheia na ativação (valor máximo do próprio jogador). Devolve true se o jogador sabe se curar.
+func _restore_health(body: Node2D) -> bool:
+	if body.has_method("restore_full_health"):
+		body.call("restore_full_health")
+		return true
+	return false
 
 
 ## Onde o jogador nasce: na vertical da placa, com os pés no chão da placa.
@@ -142,12 +154,12 @@ func _show_tag() -> void:
 
 
 ## Aviso na tela para o jogador saber que o progresso foi registrado.
-func _show_screen_notice() -> void:
+func _show_screen_notice(healed: bool = false) -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 45
 	get_tree().current_scene.add_child(layer)
 	var label := Label.new()
-	label.text = "✔  " + notice_text
+	label.text = "✔  " + notice_text + (("  —  " + healed_text) if healed else "")
 	label.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	label.offset_top = 70.0
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

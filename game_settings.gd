@@ -6,9 +6,13 @@ extends Node
 ## Volumes ficam salvos em user://cyberkill_settings.cfg. Os cheats valem só enquanto o jogo
 ## está aberto (não são salvos).
 ##
-## Cheats:
-##   morais -> a skin do jogador vira um rato (digite de novo para voltar ao normal)
-##   infi   -> o jogador fica invencível (digite de novo para desligar)
+## Cheats (não diferenciam maiúsculas de minúsculas):
+##   cannibal -> a skin do jogador vira um rato (digite de novo para voltar ao normal).
+##   rpg      -> a skin do jogador vira um cavaleiro (digite de novo para voltar). Troca na hora.
+##   levelup  -> todas as fases ficam desbloqueadas (PlayerData.unlock_all_worlds), mesmo ao
+##               começar um jogo novo. Não é desligado ao digitar de novo.
+##   infi     -> o jogador fica invencível (digite de novo para desligar)
+## cannibal e rpg não ficam ligados juntos: ligar um desliga o outro.
 
 signal settings_changed
 signal cheats_changed
@@ -21,6 +25,8 @@ var master_volume: float = 100.0
 var music_volume: float = 100.0
 
 var cheat_rat := false
+var cheat_rpg := false
+var cheat_levelup := false
 var cheat_god := false
 
 
@@ -74,9 +80,20 @@ func apply_cheat(text: String) -> String:
 	match code:
 		"":
 			return "Digite um código."
-		"morais":
+		"cannibal":
 			cheat_rat = not cheat_rat
+			if cheat_rat:
+				cheat_rpg = false
 			message = "Cheat ativado: skin de rato." if cheat_rat else "Cheat desativado: skin de rato."
+		"rpg":
+			cheat_rpg = not cheat_rpg
+			if cheat_rpg:
+				cheat_rat = false
+			message = "Cheat ativado: skin de cavaleiro." if cheat_rpg else "Cheat desativado: skin de cavaleiro."
+		"levelup":
+			message = "Todas as fases já estavam desbloqueadas." if cheat_levelup else "Cheat ativado: todas as fases desbloqueadas."
+			cheat_levelup = true
+			PlayerData.unlock_all_worlds()
 		"infi":
 			cheat_god = not cheat_god
 			message = "Cheat ativado: invencível." if cheat_god else "Cheat desativado: invencível."
@@ -89,7 +106,11 @@ func apply_cheat(text: String) -> String:
 func active_cheats_text() -> String:
 	var list: Array[String] = []
 	if cheat_rat:
-		list.append("morais")
+		list.append("cannibal")
+	if cheat_rpg:
+		list.append("rpg")
+	if cheat_levelup:
+		list.append("levelup")
 	if cheat_god:
 		list.append("infi")
 	return "Cheats ativos: " + (", ".join(list) if not list.is_empty() else "nenhum")

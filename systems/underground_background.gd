@@ -39,17 +39,15 @@ func _ready() -> void:
 func _draw() -> void:
 	if _texture == null:
 		return
-	# Faixa de transição no topo: tiras com opacidade crescente (a textura continua "alinhada").
+	# Bloco principal: ladrilho nativo (tile = true), o jeito mais seguro de repetir a textura.
+	var body := Rect2(region.position.x, region.position.y + fade_height, region.size.x, region.size.y - fade_height)
+	draw_texture_rect(_texture, body, true, Color(1.0, 1.0, 1.0, strength))
+	# Faixa de transição no topo: tiras com opacidade crescente, com o desenho da textura alinhado
+	# ao do bloco principal (o recorte é medido a partir do canto do bloco).
 	for i in FADE_STRIPS:
 		var strip := Rect2(region.position.x, region.position.y + fade_height * i / FADE_STRIPS, region.size.x, fade_height / FADE_STRIPS + 1.0)
-		_draw_tiled(strip, strength * float(i + 1) / FADE_STRIPS)
-	_draw_tiled(Rect2(region.position.x, region.position.y + fade_height, region.size.x, region.size.y - fade_height), strength)
-
-
-func _draw_tiled(rect: Rect2, alpha: float) -> void:
-	# O recorte da textura usa a posição no mundo, então as tiras e o bloco principal se encaixam.
-	var source := Rect2(rect.position - region.position, rect.size)
-	draw_texture_rect_region(_texture, rect, source, Color(1.0, 1.0, 1.0, alpha), false, false)
+		var source := Rect2(strip.position - body.position, strip.size)
+		draw_texture_rect_region(_texture, strip, source, Color(1.0, 1.0, 1.0, strength * float(i + 1) / FADE_STRIPS), false, false)
 
 
 ## Tijolos 32x14 em 6 fiadas, com argamassa escura, variação de tom, manchas e buracos.

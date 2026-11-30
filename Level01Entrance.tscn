@@ -27,7 +27,7 @@
 [ext_resource type="PackedScene" path="res://checkpoint.tscn" id="30_check"]
 [ext_resource type="PackedScene" path="res://systems/guide_arrow.tscn" id="31_arrow"]
 [ext_resource type="PackedScene" path="res://Narrator/difficulty_narrator_trigger.tscn" id="32_dnt"]
-[ext_resource type="Script" path="res://systems/underground_background.gd" id="60_underbg"]
+[ext_resource type="Script" uid="uid://dcnkacoaimq4l" path="res://systems/underground_background.gd" id="60_underbg"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wqfht"]
 size = Vector2(55.19635, 217.68745)
@@ -42,6 +42,9 @@ size = Vector2(55.19635, 217.68745)
 size = Vector2(239.48074, 39.656204)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_riqys"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sn0t7"]
+size = Vector2(278, 218)
 
 [node name="Level01Entrance" type="Node2D" unique_id=798484912]
 
@@ -60,20 +63,20 @@ texture = ExtResource("13_sky")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Parallax2D2" type="Parallax2D" parent="." unique_id=912142548]
+[node name="nuvem" type="Parallax2D" parent="." unique_id=912142548]
 scale = Vector2(1.1232637, 1.1851851)
 repeat_size = Vector2(475, 0)
 
-[node name="Sprite2D7" type="Sprite2D" parent="Parallax2D2" unique_id=121505044]
+[node name="Sprite2D7" type="Sprite2D" parent="nuvem" unique_id=121505044]
 position = Vector2(501.21793, 419.34378)
 scale = Vector2(0.85085046, 0.8255209)
 texture = ExtResource("3_x2mlw")
 
-[node name="Parallax2D3" type="Parallax2D" parent="." unique_id=389258925]
+[node name="poeira-chao" type="Parallax2D" parent="." unique_id=389258925]
 scale = Vector2(1.1232638, 1.1851851)
 repeat_size = Vector2(475, 0)
 
-[node name="Sprite2D7" type="Sprite2D" parent="Parallax2D3" unique_id=1286298205]
+[node name="Sprite2D7" type="Sprite2D" parent="poeira-chao" unique_id=1286298205]
 position = Vector2(501.21793, 419.34378)
 scale = Vector2(0.85085046, 0.8255209)
 texture = ExtResource("3_x2mlw")
@@ -146,11 +149,11 @@ scale = Vector2(0.85085046, 0.8255209)
 texture = ExtResource("6_it8wg")
 
 [node name="Sprite2D5" type="Sprite2D" parent="." unique_id=1314839120]
-position = Vector2(-132, 864.0001)
-scale = Vector2(5.3437505, 7.125001)
+position = Vector2(-128, 939)
+scale = Vector2(3.8593752, 4.687495)
 texture = ExtResource("16_mqadr")
 
-[node name="FundoSubmundo" type="Node2D" parent="."]
+[node name="FundoSubmundo" type="Node2D" parent="." unique_id=1016883298]
 script = ExtResource("60_underbg")
 
 [node name="map" parent="." unique_id=1450266795 instance=ExtResource("1_56m0x")]
@@ -158,20 +161,17 @@ script = ExtResource("60_underbg")
 [node name="Player" parent="." unique_id=2007473112 instance=ExtResource("2_player")]
 position = Vector2(504, 519)
 
-[node name="Enemy" parent="." unique_id=1259613167 instance=ExtResource("3_2a8em")]
-position = Vector2(851, 1273)
-
 [node name="EnemyCyborg" parent="." unique_id=1503554759 instance=ExtResource("6_cyborg")]
-position = Vector2(712, 1270)
+position = Vector2(777, 1276)
 
 [node name="EnemyTank" parent="." unique_id=1684376685 instance=ExtResource("7_tank")]
-position = Vector2(1017, 1259)
+position = Vector2(897, 1275)
 
 [node name="WallJumpCrate" parent="." unique_id=1236858170 instance=ExtResource("5_wall_jump_crate")]
 position = Vector2(453, 4188)
 
 [node name="Rat" parent="." unique_id=782071777 instance=ExtResource("8_qk43d")]
-position = Vector2(618, 1257)
+position = Vector2(989, 1272)
 
 [node name="NarradoraInicio" parent="." unique_id=1439175515 instance=ExtResource("11_narrator")]
 position = Vector2(330, 560)
@@ -201,10 +201,6 @@ mission_id = "nucleo_ia"
 unlock_world_index = 1
 
 [node name="Inimigos" type="Node2D" parent="." unique_id=1990891189]
-
-[node name="BB9_1" parent="Inimigos" unique_id=1816498222 instance=ExtResource("3_2a8em")]
-position = Vector2(1976, 644)
-patrol_distance = 160.0
 
 [node name="Cyborg_1" parent="Inimigos" unique_id=644856169 instance=ExtResource("6_cyborg")]
 position = Vector2(-546, 1152)
@@ -247,19 +243,15 @@ patrol_distance = 160.0
 position = Vector2(392, 3008)
 patrol_distance = 112.0
 
-[node name="Tanque_3" parent="Inimigos" unique_id=1313473602 instance=ExtResource("7_tank")]
-position = Vector2(1336, 3008)
-patrol_distance = 160.0
-
 [node name="BB9_5" parent="Inimigos" unique_id=1654941222 instance=ExtResource("3_2a8em")]
 position = Vector2(-2472, 3124)
 patrol_distance = 120.0
 
 [node name="Cyborg_6" parent="Inimigos" unique_id=1486404021 instance=ExtResource("6_cyborg")]
-position = Vector2(-40, 4176)
+position = Vector2(152, 4166)
 
 [node name="Tanque_4" parent="Inimigos" unique_id=1207650593 instance=ExtResource("7_tank")]
-position = Vector2(-984, 4224)
+position = Vector2(-535, 4215)
 patrol_distance = 160.0
 
 [node name="EnemyBB9Fase1" parent="Inimigos" unique_id=418109716 instance=ExtResource("3_2a8em")]
@@ -320,12 +312,12 @@ position = Vector2(-2901, 2480)
 position = Vector2(-741, 4224)
 
 [node name="Verity_4" parent="Inimigos" unique_id=1571727339 instance=ExtResource("24_verity")]
-position = Vector2(1195, 3008)
+position = Vector2(1043, 2971)
 
 [node name="PowerUps" type="Node2D" parent="." unique_id=1412163430]
 
 [node name="PowerUpVida" parent="PowerUps" unique_id=1120028887 instance=ExtResource("23_682fh")]
-position = Vector2(906, 638)
+position = Vector2(852, 891)
 
 [node name="PowerUpInfiLife2" parent="PowerUps" unique_id=837813677 instance=ExtResource("21_infi")]
 position = Vector2(-300, 628)
@@ -340,10 +332,10 @@ position = Vector2(-789, 1132)
 position = Vector2(-1445, 1868)
 
 [node name="PowerUpVida4" parent="PowerUps" unique_id=1319843264 instance=ExtResource("23_682fh")]
-position = Vector2(1547, 2988)
+position = Vector2(-1073, 3091)
 
 [node name="PowerUpVida5" parent="PowerUps" unique_id=476962723 instance=ExtResource("23_682fh")]
-position = Vector2(187, 4156)
+position = Vector2(-3636, 2623)
 
 [node name="EntradaDaInstalacao" type="Marker2D" parent="." unique_id=1940560931]
 position = Vector2(930, 784)
@@ -357,73 +349,77 @@ gizmo_extents = 40.0
 shape = SubResource("RectangleShape2D_riqys")
 
 [node name="sing" type="Sprite2D" parent="." unique_id=2083961072]
-position = Vector2(-1041, 2944)
+position = Vector2(-1097, 2927)
 scale = Vector2(4.406247, 5.218758)
 texture = ExtResource("22_vvsv8")
 
-[node name="EnemyVerity" parent="." unique_id=679204104 instance=ExtResource("24_verity")]
-position = Vector2(735, 645)
-
-[node name="Checkpoint_1" parent="." instance=ExtResource("30_check")]
+[node name="Checkpoint_1" parent="." unique_id=1978974072 instance=ExtResource("30_check")]
 position = Vector2(-229, 1152)
-checkpoint_id = "checkpoint_1"
 
-[node name="Checkpoint_2" parent="." instance=ExtResource("30_check")]
+[node name="Checkpoint_2" parent="." unique_id=1396394199 instance=ExtResource("30_check")]
 position = Vector2(-1781, 1888)
 checkpoint_id = "checkpoint_2"
 
-[node name="Checkpoint_3" parent="." instance=ExtResource("30_check")]
-position = Vector2(1451, 3008)
+[node name="Checkpoint_3" parent="." unique_id=1743262336 instance=ExtResource("30_check")]
+position = Vector2(1421, 3005)
 checkpoint_id = "checkpoint_3"
 
-[node name="Checkpoint_4" parent="." instance=ExtResource("30_check")]
+[node name="Checkpoint_4" parent="." unique_id=1370138317 instance=ExtResource("30_check")]
 position = Vector2(-197, 4176)
 checkpoint_id = "checkpoint_4"
 
-[node name="SetaVoltarCidade" parent="." instance=ExtResource("31_arrow")]
+[node name="SetaVoltarCidade" parent="." unique_id=1738465999 instance=ExtResource("31_arrow")]
 position = Vector2(-1865, 560)
 angle_degrees = 90
-tier = 0
 
-[node name="SetaPassagemSecreta" parent="." instance=ExtResource("31_arrow")]
+[node name="SetaPassagemSecreta" parent="." unique_id=1124487596 instance=ExtResource("31_arrow")]
 position = Vector2(-3767, 1000)
-angle_degrees = 90
 tier = 1
+angle_degrees = 90
 
-[node name="SetaPortaMaoUnica" parent="." instance=ExtResource("31_arrow")]
+[node name="SetaPortaMaoUnica" parent="." unique_id=807550622 instance=ExtResource("31_arrow")]
 position = Vector2(-1496, 590)
-angle_degrees = 90
 tier = 1
+angle_degrees = 90
 
-[node name="SetaCaixaWallJump" parent="." instance=ExtResource("31_arrow")]
+[node name="SetaCaixaWallJump" parent="." unique_id=2030637936 instance=ExtResource("31_arrow")]
 position = Vector2(453, 4120)
-angle_degrees = 90
 tier = 1
+angle_degrees = 90
 
-[node name="DicaCheckpoint" parent="." instance=ExtResource("32_dnt")]
+[node name="DicaCheckpoint" parent="." unique_id=152760707 instance=ExtResource("32_dnt")]
 position = Vector2(-229, 1112)
-narration_id = "dif_f1_checkpoint"
-size = Vector2(300, 200)
 lines_easy = PackedStringArray("Essa placa colorida é um CHECKPOINT. Passe na frente dela: o jogo salva seu progresso e, se você morrer, escolha ÚLTIMO CHECKPOINT para voltar aqui.")
 lines_medium = PackedStringArray("Checkpoint: passe na frente para salvar o progresso.")
-
-[node name="DicaVidaF1" parent="." instance=ExtResource("32_dnt")]
-position = Vector2(906, 610)
-narration_id = "dif_f1_vida"
+narration_id = "dif_f1_checkpoint"
 size = Vector2(300, 200)
+
+[node name="DicaVidaF1" parent="." unique_id=1357951145 instance=ExtResource("32_dnt")]
+position = Vector2(906, 610)
 lines_easy = PackedStringArray("Item de vida: encoste nele para recuperar um coração. Se a vida estiver cheia, ele espera por você.")
 lines_medium = PackedStringArray("Item de vida: recupera um coração.")
-
-[node name="DicaPowerUpF1" parent="." instance=ExtResource("32_dnt")]
-position = Vector2(531, 1570)
-narration_id = "dif_f1_powerup"
+narration_id = "dif_f1_vida"
 size = Vector2(300, 200)
+
+[node name="DicaPowerUpF1" parent="." unique_id=1034471785 instance=ExtResource("32_dnt")]
+position = Vector2(531, 1570)
 lines_easy = PackedStringArray("Esse é um power-up: encoste para receber um efeito temporário. Leia a mensagem que aparece para saber o que ele faz.")
 lines_medium = PackedStringArray("Power-up: efeito temporário.")
-
-[node name="DicaCaixaF1" parent="." instance=ExtResource("32_dnt")]
-position = Vector2(453, 4160)
-narration_id = "dif_f1_caixa"
+narration_id = "dif_f1_powerup"
 size = Vector2(300, 200)
+
+[node name="DicaCaixaF1" parent="." unique_id=1371088230 instance=ExtResource("32_dnt")]
+position = Vector2(453, 4160)
 lines_easy = PackedStringArray("Uma caixa! Chegue perto e aperte {interact} para abri-la; pegue o pendrive com {interact} para liberar o Wall Jump.")
 lines_medium = PackedStringArray("Caixa com um pendrive: abra com {interact}.")
+narration_id = "dif_f1_caixa"
+size = Vector2(300, 200)
+
+[node name="area bloquada" type="Area2D" parent="." unique_id=1792371523]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="area bloquada" unique_id=303228393]
+position = Vector2(-206, 1078)
+shape = SubResource("RectangleShape2D_sn0t7")
+
+[node name="EnemyVerity" parent="area bloquada" unique_id=562437635 instance=ExtResource("24_verity")]
+position = Vector2(-3492, 3078)

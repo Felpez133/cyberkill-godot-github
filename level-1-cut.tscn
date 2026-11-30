@@ -3,6 +3,8 @@
 [ext_resource type="PackedScene" uid="uid://bg0yddsk87itx" path="res://map-cut.tscn" id="1_f050h"]
 [ext_resource type="PackedScene" uid="uid://m3hbtu3vgbox" path="res://player.tscn" id="2_f1v0n"]
 [ext_resource type="PackedScene" path="res://wall_jump_crate.tscn" id="3_7slqm"]
+[ext_resource type="PackedScene" path="res://PowerUps/powerup_randon.tscn" id="9_0b55f"]
+[ext_resource type="PackedScene" path="res://PowerUps/powerup_infi_life.tscn" id="11_dnkmy"]
 [ext_resource type="PackedScene" path="res://Enemies/enemy_bb9_fase1.tscn" id="20_bb9"]
 [ext_resource type="PackedScene" uid="uid://qjdv7op0tsba" path="res://Enemies/enemy_cyborg.tscn" id="21_cyborg"]
 [ext_resource type="PackedScene" uid="uid://bu2x654f207ol" path="res://Enemies/enemy_tank.tscn" id="22_tank"]
@@ -31,40 +33,81 @@ position = Vector2(397, 520)
 
 [node name="Inimigos" type="Node2D" parent="." unique_id=1780516062]
 
-[node name="BB9_2" parent="Inimigos" unique_id=238035072 instance=ExtResource("20_bb9")]
-position = Vector2(1449, 1269)
-patrol_distance = 160.0
-
 [node name="Verity_1" parent="Inimigos" unique_id=668423903 instance=ExtResource("24_verity")]
 position = Vector2(585, 1279)
 
 [node name="Cyborg_2" parent="Inimigos" unique_id=2064536807 instance=ExtResource("21_cyborg")]
-position = Vector2(313, 1647)
+position = Vector2(619, 1642)
 
 [node name="Tanque_1" parent="Inimigos" unique_id=218946321 instance=ExtResource("22_tank")]
-position = Vector2(-791, 2287)
+position = Vector2(-702, 2290)
 
 [node name="BB9_3" parent="Inimigos" unique_id=1208067677 instance=ExtResource("20_bb9")]
-position = Vector2(-871, 2933)
+position = Vector2(1, 2885)
 patrol_distance = 160.0
 
 [node name="Verity_2" parent="Inimigos" unique_id=861645778 instance=ExtResource("24_verity")]
-position = Vector2(1225, 1647)
+position = Vector2(1208, 1636)
+
+[node name="EnemyCyborg" parent="Inimigos" unique_id=2070073962 instance=ExtResource("21_cyborg")]
+position = Vector2(904, 2218)
+
+[node name="EnemyBB9Fase1" parent="Inimigos" unique_id=2068705456 instance=ExtResource("20_bb9")]
+position = Vector2(-3094, 2036)
+
+[node name="EnemyCyborg2" parent="Inimigos" unique_id=377488183 instance=ExtResource("21_cyborg")]
+position = Vector2(-3141, 2045)
+
+[node name="EnemyCyborg3" parent="Inimigos" unique_id=618288495 instance=ExtResource("21_cyborg")]
+position = Vector2(-3189, 2045)
+
+[node name="EnemyTank" parent="Inimigos" unique_id=305427365 instance=ExtResource("22_tank")]
+position = Vector2(-3233, 2047)
+
+[node name="EnemyVerity" parent="Inimigos" unique_id=1171049435 instance=ExtResource("24_verity")]
+position = Vector2(-3289, 2041)
+
+[node name="EnemyCyborg4" parent="Inimigos" unique_id=825365830 instance=ExtResource("21_cyborg")]
+position = Vector2(-3336, 2049)
+
+[node name="EnemyBB9Fase2" parent="Inimigos" unique_id=248598322 instance=ExtResource("20_bb9")]
+position = Vector2(-3375, 2035)
+
+[node name="EnemyTank2" parent="Inimigos" unique_id=1531422451 instance=ExtResource("22_tank")]
+position = Vector2(-3414, 2041)
+
+[node name="EnemyTank3" parent="Inimigos" unique_id=674712081 instance=ExtResource("22_tank")]
+position = Vector2(-3467, 2044)
+
+[node name="EnemyVerity2" parent="Inimigos" unique_id=14450548 instance=ExtResource("24_verity")]
+position = Vector2(-3529, 2041)
+
+[node name="EnemyVerity3" parent="Inimigos" unique_id=1083771944 instance=ExtResource("24_verity")]
+position = Vector2(-3573, 2045)
 
 [node name="PowerUps" type="Node2D" parent="." unique_id=255316454]
 
+[node name="PowerUpRandon" parent="PowerUps" unique_id=1829293453 instance=ExtResource("9_0b55f")]
+position = Vector2(806, 1629)
+
 [node name="PowerUpVida1" parent="PowerUps" unique_id=328494133 instance=ExtResource("23_vida")]
-position = Vector2(793, 1629)
+position = Vector2(214, 1636)
 
 [node name="PowerUpVida2" parent="PowerUps" unique_id=1953376578 instance=ExtResource("23_vida")]
-position = Vector2(-439, 2925)
+position = Vector2(-934, 2923)
+
+[node name="PowerUpInfiLife" parent="PowerUps" unique_id=1352304489 instance=ExtResource("11_dnkmy")]
+position = Vector2(-2531, 2024)
+
+[node name="EnemyVerity" parent="PowerUps" unique_id=326284815 instance=ExtResource("24_verity")]
+position = Vector2(-506, 2938)
 
 [node name="Checkpoint_1" parent="." unique_id=1352144116 instance=ExtResource("30_check")]
-position = Vector2(1017, 1281)
+position = Vector2(951, 1650)
 checkpoint_id = "cut_cp1"
 
 [node name="Checkpoint_2" parent="." unique_id=1082677604 instance=ExtResource("30_check")]
-position = Vector2(73, 2289)
+position = Vector2(4, 2289)
 checkpoint_id = "cut_cp2"
 
 [node name="PortaCubo" parent="." unique_id=601434735 instance=ExtResource("33_door")]
@@ -72,14 +115,14 @@ position = Vector2(-2803, 1908)
 size = Vector2(32, 336)
 
 [node name="BotaoPortaCubo" parent="." unique_id=1930497367 instance=ExtResource("34_button")]
-position = Vector2(-2200, 2935)
+position = Vector2(-2184, 2911)
 prompt_text = "{interact}  —  ABRIR A PORTA"
 activated_text = "PORTA ABERTA!"
 vanish_targets = Array[NodePath]([NodePath("../PortaCubo")])
 camera_focus = NodePath("../PortaCubo")
 
 [node name="BotaoVoltarCidade" parent="." unique_id=1066483555 instance=ExtResource("34_button")]
-position = Vector2(-3995, 2010)
+position = Vector2(-3997, 2002)
 prompt_text = "{interact}  —  VOLTAR PARA A CIDADE"
 action = 1
 unlock_world_index = 1

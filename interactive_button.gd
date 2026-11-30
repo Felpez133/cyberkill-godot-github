@@ -170,6 +170,10 @@ func _lock_player(player: Node, locked: bool) -> void:
 
 
 func _vanish(node: Node) -> void:
+	# Portas com animação própria de abertura (Doors/closed_door.gd) abrem do jeito delas.
+	if node.has_method("open_door"):
+		node.call("open_door", vanish_time)
+		return
 	if not node is CanvasItem:
 		node.queue_free()
 		return

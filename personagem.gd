@@ -45,6 +45,14 @@ var powerup_god := false
 var touch_kill := false
 # Ligado pelo botão da passagem secreta enquanto a câmera passeia: o jogador não leva dano.
 var cutscene_lock := false
+# Controle por script (sequência final): o jogador anda sozinho em "scripted_direction" e ignora
+# teclado/controle (movimento, pulo, dash, tiro e pausa). Ligue com begin_scripted_control().
+var scripted_control := false
+var scripted_direction := 0.0
+# Aparência original, guardada para os cheats de skin poderem voltar ao normal na hora.
+var _default_frames: SpriteFrames
+var _default_scale := Vector2.ONE
+var _default_position := Vector2.ZERO
 var active_powerup := ""
 var perm_effect := {}
 var timed_effect := {}
@@ -73,6 +81,10 @@ func _ready() -> void:
 	health = max_health
 	add_to_group("player")
 	update_health_display()
+	_default_frames = sprite.sprite_frames
+	_default_scale = sprite.scale
+	_default_position = sprite.position
+	GameSettings.cheats_changed.connect(_apply_cheat_skin)
 	_apply_cheat_skin()
 	if PlayerData.current_checkpoint != Vector2.ZERO and PlayerData.checkpoint_scene == get_tree().current_scene.scene_file_path:
 		global_position = PlayerData.current_checkpoint
@@ -85,7 +97,7 @@ func _physics_process(delta: float) -> void:
 	_update_powerup(delta)
 
 # DASH
-	if Input.is_action_just_pressed("dash") and not is_dashing:
+	if Input.is_action_just_pressed("dash") and not is_dashing and not scripted_control:
 		start_dash()
 	# INVULNERABILIDADE
 	if invulnerability_time > 0.0:
@@ -103,7 +115,7 @@ func _physics_process(delta: float) -> void:
 	if wall_jump_push_timer > 0.0:
 		wall_jump_push_timer = maxf(0.0, wall_jump_push_timer - delta)
 
-	var direction := Input.get_axis("move_left", "move_right")
+	var direction := scripted_direction if scripted_control else Input.get_axis("move_left", "move_right")
 
 	if direction != 0.0:
 		update_facing(direction)
@@ -139,7 +151,7 @@ func _physics_process(delta: float) -> void:
 	# PULO E WALL JUMP
 	var did_wall_jump := false
 
-	if Input.is_action_just_pressed("move_up") and not near_portal:
+	if Input.is_action_just_pressed("move_up") and not near_portal and not scripted_control:
 		if is_on_floor():
 			velocity.y = JUMP_VELOCITY * jump_multiplier
 
@@ -158,7 +170,7 @@ func _physics_process(delta: float) -> void:
 				update_facing(wall_normal.x)
 
 	# DISPARO
-	if PlayerData.has_weapon:
+	if PlayerData.has_weapon and not scripted_control:
 		if Input.is_action_just_pressed("attack") and shot_timer <= 0.0:
 			shoot()
 
@@ -237,6 +249,27 @@ func take_damage(amount: int) -> void:
 	update_health_display()
 	if health <= 0:
 		die()
+
+## Restaura a vida ao máximo (usado pelo checkpoint ao ser ativado). Nunca passa do máximo.
+func restore_full_health() -> void:
+	if dead:
+		return
+	health = max_health
+	update_health_display()
+
+
+## Sequência final: o jogador passa a obedecer só a "scripted_direction" e fica invulnerável.
+func begin_scripted_control() -> void:
+	scripted_control = true
+	scripted_direction = 0.0
+	cutscene_lock = true
+
+
+func end_scripted_control() -> void:
+	scripted_control = false
+	scripted_direction = 0.0
+	cutscene_lock = false
+
 
 func update_health_display() -> void:
 	for i in range(hearts.size()):
@@ -380,10 +413,29 @@ func _update_powerup_label() -> void:
 	powerup_label.visible = not lines.is_empty()
 
 
-# ---------------------------------------------------------------- CHEAT "morais": skin de rato
+# ---------------------------------------------------------------- CHEATS DE SKIN
+## Escolhe a aparência: cavaleiro (rpg), rato (cannibal) ou a original. É chamada ao nascer e sempre
+## que um cheat muda (GameSettings.cheats_changed), então a troca acontece sem reiniciar a fase.
+## A hitbox (CollisionShape2D) nunca é alterada: só o sprite muda.
 func _apply_cheat_skin() -> void:
-	if not GameSettings.cheat_rat:
+	if GameSettings.cheat_rpg and _apply_knight_skin():
 		return
+	if GameSettings.cheat_rat:
+		_apply_rat_skin()
+		return
+	_restore_default_skin()
+
+
+func _restore_default_skin() -> void:
+	if _default_frames == null or sprite.sprite_frames == _default_frames:
+		return
+	sprite.sprite_frames = _default_frames
+	sprite.scale = _default_scale
+	sprite.position = _default_position
+	sprite.play(&"idle")
+
+
+func _apply_rat_skin() -> void:
 	var frames := SpriteFrames.new()
 	if frames.has_animation(&"default"):
 		frames.remove_animation(&"default")
@@ -397,6 +449,54 @@ func _apply_cheat_skin() -> void:
 	# Pés do rato alinhados com a base da hitbox do jogador.
 	sprite.position = Vector2(body_shape.position.x, body_shape.position.y + 18.5 - 15.0 * 1.5)
 	sprite.play(&"idle")
+
+
+## Cavaleiro (sprites/personagens beta/knight/Sprites). Quadros de 112x96, virado para a direita.
+## O jogo só usa as animações idle, run e jump; o cavaleiro também tem ataque, bloqueio, dano e
+## morte, mas o jogador não usa essas animações, então elas não foram ligadas.
+const KNIGHT_DIR := "res://sprites/personagens beta/knight/Sprites/"
+const KNIGHT_FRAME_SIZE := Vector2(112.0, 96.0)
+## Linha dos pés dentro do quadro (medida nos sprites) e escala para o corpo ficar do tamanho da hitbox.
+const KNIGHT_FEET_Y := 85.0
+const KNIGHT_SCALE := 1.05
+
+func _apply_knight_skin() -> bool:
+	var frames := SpriteFrames.new()
+	if frames.has_animation(&"default"):
+		frames.remove_animation(&"default")
+	var ok := _add_knight_animation(frames, &"idle", ["IDLE"], 8.0, true)
+	ok = _add_knight_animation(frames, &"run", ["RUN"], 12.0, true) and ok
+	# Pulo: impulso, transição e queda, uma vez só (fica na pose de queda até pousar).
+	ok = _add_knight_animation(frames, &"jump", ["JUMP-START", "JUMP-TRANSITION", "JUMP-FALL"], 10.0, false) and ok
+	if not ok:
+		push_warning("Cheat rpg: faltam sprites do cavaleiro em %s; mantendo a skin atual." % KNIGHT_DIR)
+		return false
+	sprite.sprite_frames = frames
+	sprite.scale = Vector2.ONE * KNIGHT_SCALE
+	# Pés do cavaleiro na base da hitbox (a hitbox não muda).
+	var shape_bottom := body_shape.position.y + body_shape.shape.get_rect().end.y
+	var feet_from_center := (KNIGHT_FEET_Y - KNIGHT_FRAME_SIZE.y * 0.5) * KNIGHT_SCALE
+	sprite.position = Vector2(body_shape.position.x, shape_bottom - feet_from_center)
+	sprite.play(&"idle")
+	return true
+
+
+func _add_knight_animation(frames: SpriteFrames, anim: StringName, sheets: Array, fps: float, loop: bool) -> bool:
+	frames.add_animation(anim)
+	frames.set_animation_speed(anim, fps)
+	frames.set_animation_loop(anim, loop)
+	for sheet_name in sheets:
+		var path := "%s%s.png" % [KNIGHT_DIR, sheet_name]
+		if not ResourceLoader.exists(path):
+			return false
+		var texture := load(path) as Texture2D
+		var count := int(texture.get_width() / KNIGHT_FRAME_SIZE.x)
+		for i in count:
+			var atlas := AtlasTexture.new()
+			atlas.atlas = texture
+			atlas.region = Rect2(i * KNIGHT_FRAME_SIZE.x, 0.0, KNIGHT_FRAME_SIZE.x, KNIGHT_FRAME_SIZE.y)
+			frames.add_frame(anim, atlas)
+	return true
 
 
 func _add_rat_animation(frames: SpriteFrames, anim: StringName, names: Array, fps: float) -> void:
@@ -420,6 +520,8 @@ func die() -> void:
 	_show_end_panel(true)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if scripted_control:
+		return
 	if event.is_action_pressed("ui_cancel") and not dead:
 		get_tree().paused = not get_tree().paused
 		if get_tree().paused:

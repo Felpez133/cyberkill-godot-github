@@ -556,5 +556,3 @@ position = Vector2(-798, -473)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=859928401]
 position = Vector2(1424.25, 26)
 shape = SubResource("RectangleShape2D_xvf33")
-
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1756485444]
