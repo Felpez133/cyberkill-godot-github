@@ -5,6 +5,11 @@ extends CharacterBody2D
 ##  - FloorRay (RayCast2D para baixo, à frente): detecta o fim do chão.
 ## Se um dos dois indicar borda, o rato para, some com um fade e é removido da cena.
 ## Não usa coordenadas fixas: funciona em qualquer ponto de qualquer mapa.
+##
+## ATIVAÇÃO POR VISÃO: o rato fica PARADO (só a gravidade age) enquanto estiver fora da área visível da
+## câmera do jogador. Quando entra na tela (VisibleOnScreenNotifier2D, que acompanha a câmera) ele começa
+## a andar e a animação de andar toca. Depois de ativado ele nunca "desativa": se sair da tela e voltar,
+## a movimentação não reinicia. Desmarque "Wait Until Visible" para o rato andar desde o início.
 
 ## Sentido do movimento (1 = direita, -1 = esquerda).
 @export_enum("Direita:1", "Esquerda:-1") var direction: int = -1
@@ -18,8 +23,11 @@ extends CharacterBody2D
 @export var fade_time: float = 0.35
 ## Se o rato ficar sem avançar por este tempo (preso), ele também desaparece.
 @export var stuck_timeout: float = 1.5
+## O rato só começa a andar quando aparece na tela.
+@export var wait_until_visible: bool = true
 
 var vanishing := false
+var activated := false
 var stuck_timer := 0.0
 var last_x := 0.0
 
@@ -36,6 +44,31 @@ func _ready() -> void:
 	floor_ray.position = Vector2(dir * floor_check_offset, -4.0)
 	floor_ray.target_position = Vector2(0.0, floor_check_depth)
 	last_x = global_position.x
+	if wait_until_visible:
+		_setup_visibility_gate()
+	else:
+		_activate()
+
+
+## Fica parado até o VisibleOnScreenNotifier2D avisar que o rato entrou na área visível da câmera.
+func _setup_visibility_gate() -> void:
+	sprite.play(&"walk")
+	sprite.pause() # parado, no primeiro quadro, até aparecer na tela
+	sprite.frame = 0
+	var notifier := VisibleOnScreenNotifier2D.new()
+	notifier.rect = Rect2(-14.0, -26.0, 28.0, 30.0)
+	add_child(notifier)
+	notifier.screen_entered.connect(_activate)
+	if notifier.is_on_screen():
+		_activate()
+
+
+func _activate() -> void:
+	if activated:
+		return
+	activated = true
+	last_x = global_position.x
+	stuck_timer = 0.0
 	sprite.play(&"walk")
 
 
@@ -48,8 +81,10 @@ func _physics_process(delta: float) -> void:
 		return
 	if not is_on_floor():
 		velocity += get_gravity() * delta
-	velocity.x = _dir() * speed
+	velocity.x = _dir() * speed if activated else 0.0
 	move_and_slide()
+	if not activated:
+		return # parado até entrar na visão do jogador
 
 	if not is_on_floor():
 		stuck_timer = 0.0

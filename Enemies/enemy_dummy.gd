@@ -14,6 +14,9 @@ signal died
 @export var max_hits: int = 6
 ## Segundos em que acertos repetidos são ignorados (evita contar o mesmo tiro duas vezes).
 @export var hit_lockout: float = 0.05
+## Dummy virado para o lado do jogador (que chega pela esquerda): o sprite é espelhado, então os
+## efeitos do golpe (faíscas) aparecem do lado que leva o tiro. Só visual: a hitbox é simétrica.
+@export var mirrored: bool = true
 
 var hits_taken := 0
 var _dying := false
@@ -25,6 +28,8 @@ var _lockout := 0.0
 
 func _ready() -> void:
 	add_to_group("enemy")
+	sprite.flip_h = mirrored
+	sprite.offset.x = -absf(sprite.offset.x) if mirrored else absf(sprite.offset.x)
 	sprite.animation_finished.connect(_on_animation_finished)
 	sprite.play(&"idle")
 

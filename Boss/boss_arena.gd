@@ -75,6 +75,7 @@ func _start_fight(body: Node2D) -> void:
 	_fight_started = true
 	_player = body
 	print("[BossArena] luta começou")
+	_boss_music(true)
 	_lock_camera()
 	_set_door(fechar_porta)
 	if is_instance_valid(boss) and boss.has_method("activate"):
@@ -83,6 +84,7 @@ func _start_fight(body: Node2D) -> void:
 
 
 func _on_boss_died() -> void:
+	_boss_music(false) # a trilha do boss acaba junto com o combate
 	if not release_on_boss_death:
 		return
 	await get_tree().create_timer(release_delay).timeout
@@ -128,3 +130,15 @@ func _set_door(closed: bool) -> void:
 	var visual := door_body.get_node_or_null("Visual") as CanvasItem
 	if visual != null:
 		visual.visible = closed
+
+
+## Trilha do boss sincronizada com o combate: entra quando a luta começa, sai (fade) quando o boss morre.
+func _boss_music(start: bool) -> void:
+	var music := get_node_or_null("/root/MusicManager")
+	if music == null:
+		return
+	if start and music.has_method("play_boss_music"):
+		music.call("play_boss_music")
+	elif not start and music.has_method("stop_music"):
+		music.call("stop_music")
+

@@ -4,6 +4,7 @@ func _ready() -> void:
 	$BotaoIniciar.pressed.connect(_on_iniciar_pressed)
 	$BotaoConfiguracoes.pressed.connect(_on_config_pressed)
 	$BotaoSair.pressed.connect(_on_sair_pressed)
+	$BotaoIniciar.grab_focus() # teclado/controle: já começa com um botão selecionado
 
 func _on_iniciar_pressed() -> void:
 	PlayerData.new_game()

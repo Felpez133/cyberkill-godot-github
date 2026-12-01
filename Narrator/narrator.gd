@@ -27,6 +27,12 @@ const PORTRAIT_FRAMES := 4
 const PORTRAIT_REGION := Rect2(0, 12, 28, 28)
 const PORTRAIT_FPS := 5.0
 
+## Retrato por nome de quem fala (linhas {"text": ..., "speaker": "Biker"}). Quem não está na lista usa a Punk.
+const PORTRAITS := {
+	"Punk": {"sheet": PORTRAIT_SHEET, "region": PORTRAIT_REGION, "frame_width": 48, "frames": 4},
+	"Biker": {"sheet": "res://sprites/personagens beta/1 Biker/Biker_idle.png", "region": Rect2(4, 4, 32, 32), "frame_width": 48, "frames": 4},
+}
+
 @export var speaker_name := "Punk"
 @export var chars_per_second := 45.0
 @export var pause_game := true
@@ -46,6 +52,7 @@ var portrait_rect: TextureRect
 var portrait_fallback: ColorRect
 var portrait_atlas: AtlasTexture
 var portrait_time := 0.0
+var portrait_config: Dictionary = {}
 var skip_delay_left := 0.0
 var current_raw := ""
 
@@ -92,6 +99,7 @@ func _next_line() -> void:
 	else:
 		text = str(line)
 	name_label.text = speaker
+	_set_portrait(speaker)
 	current_raw = text
 	text_label.text = InputHints.format(text)
 	text_label.visible_characters = 0
@@ -161,12 +169,30 @@ func _update_hint() -> void:
 		hint_label.text = InputHints.advance_hint() + "  ▶"
 
 
-func _animate_portrait(delta: float) -> void:
+## Troca o retrato conforme quem fala (Punk ou Biker).
+func _set_portrait(speaker: String) -> void:
 	if portrait_atlas == null:
 		return
+	var config: Dictionary = PORTRAITS.get(speaker, PORTRAITS["Punk"])
+	if config == portrait_config:
+		return
+	var sheet := str(config["sheet"])
+	if not ResourceLoader.exists(sheet):
+		return
+	portrait_config = config
+	portrait_atlas.atlas = load(sheet)
+	portrait_time = 0.0
+
+
+func _animate_portrait(delta: float) -> void:
+	if portrait_atlas == null or portrait_config.is_empty():
+		return
 	portrait_time += delta
-	var frame := int(portrait_time * PORTRAIT_FPS) % PORTRAIT_FRAMES
-	portrait_atlas.region = Rect2(frame * PORTRAIT_FRAME_WIDTH + PORTRAIT_REGION.position.x, PORTRAIT_REGION.position.y, PORTRAIT_REGION.size.x, PORTRAIT_REGION.size.y)
+	var frames := int(portrait_config["frames"])
+	var frame_width := int(portrait_config["frame_width"])
+	var region: Rect2 = portrait_config["region"]
+	var frame := int(portrait_time * PORTRAIT_FPS) % frames
+	portrait_atlas.region = Rect2(frame * frame_width + region.position.x, region.position.y, region.size.x, region.size.y)
 
 
 ## Se o jogador trocar de teclado para controle (ou o contrário) no meio da fala, o texto é refeito.

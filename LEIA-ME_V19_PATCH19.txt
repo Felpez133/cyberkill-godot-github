@@ -1,0 +1,134 @@
+CYBERKILL V0.8.9.6 — PATCH 19
+=============================
+*** O GODOT NÃO FOI EXECUTADO (não existe no ambiente onde trabalhei). NENHUM dos 12 itens foi TESTADO ***
+*** jogando. Só houve revisão estática: sintaxe/indentação, referências de cenas e recursos, caminhos de ***
+*** arquivo, e conferência de todas as chamadas a PlayerData/GameSettings/InputHints/Difficulty/Narrator/  ***
+*** MusicManager/CreditsConfig contra o que cada um define. Teste tudo abaixo antes de dar como pronto.   ***
+Copie por cima do projeto (que já tem a V18). FAÇA BACKUP. Abra no Godot 4.7 e deixe reimportar (os .ogg novos
+são importados na primeira abertura).
+
+STATUS DOS 12 ITENS   (I = implementado   T = testado jogando)
+  1  teclas do tutorial no canto ................ I  (T: não)
+  2  controle nas telas/seleção visível .......... I  (T: não)
+  3  teclado + controle, ícones automáticos ..... I  (T: não; a base já era da V17)
+  4  músicas tutorial / intro / boss ............. I  (T: não)  -> trilhas PROVISÓRIAS geradas por código
+  5  lore do prólogo ............................. I  (T: não)
+  6  tamanho dos comandos ....................... I  (T: não)
+  7  Dummy do outro lado ........................ I  (T: não)  -> espelhado; ver observação
+  8  fundo no Level Fácil da Fase 1 ............. I  (T: não)
+  9  teclas e fundo do tutorial em Sprite2D ..... I  (T: não)
+ 10  Rato só anda quando aparece na tela ........ I  (T: não)
+ 11  Area2D da passagem secreta + diálogo ....... I  (T: não)
+ 12  fundo do Fácil = mesmo sistema e escala .... I  (T: não)  -> junto com o item 8
+
+ARQUIVOS CRIADOS
+  UI/ui_theme.tres                    tema global: indicador de seleção (borda ciano) para botões/sliders
+  systems/fixed_background.gd         fundo fixo na tela feito com Sprite2D (tutorial)
+  Narrator/passage_warning_trigger.gd/.tscn   aviso da passagem secreta
+  sounds/tutorial/tutorial.ogg, sounds/intro/intro.ogg, sounds/boss/boss.ogg   trilhas provisórias
+  tools/generate_music.py             gera as 3 trilhas (não é usado pelo jogo)
+ARQUIVOS MODIFICADOS
+  project.godot (tema da interface), music_manager.gd (reescrito), UI/command_panel.gd (reescrito),
+  Narrator/narrator.gd, intro_cinematic.gd, tutorial.tscn, level-1-cut.tscn, Level01Entrance.tscn,
+  Rat/rat.gd, Enemies/enemy_dummy.gd, Boss/boss_arena.gd, personagem.gd, control.gd, world_select.gd,
+  systems/input_hints.gd
+ARQUIVOS REMOVIDOS: nenhum.
+
+1) TECLAS NO CANTO DA TELA (tutorial)  e  6) TAMANHO DOS COMANDOS  e  9) SPRITES 2D FIXOS
+  UI/command_panel.gd foi refeito. As teclas/botões agora são nós Sprite2D dentro de uma CanvasLayer (fixos na tela,
+  não andam com a câmera nem com o cenário). O painel mede o próprio conteúdo e se posiciona por código: canto esquerdo,
+  centralizado na vertical, sempre dentro da janela; recalcula quando a janela muda de tamanho (qualquer resolução ou
+  proporção). Tamanho: tudo é projetado para 648 px de altura e multiplicado por (altura da janela / 648), limitado entre
+  0,8x e 1,6x; teclas com a mesma altura (30 px base, escala por tecla), texto 16 px, espaços fixos. Teclado e controle
+  usam as mesmas medidas. Constantes no topo do arquivo (ICON_HEIGHT, FONT_SIZE, MARGIN_LEFT...).
+  FUNDO DO TUTORIAL: novo nó FundoFixo (CanvasLayer -20 + Sprite2D, systems/fixed_background.gd) com a imagem
+  sprites/fundo beta/city 1/1.png (a mesma do céu da cidade), escurecida (Tint). Cobre a janela mantendo a proporção da
+  imagem e se refaz ao mudar o tamanho da janela. O antigo polígono "Fundo" ficou no cenário, escondido (visible = false).
+
+2) e 3) CONTROLE E TECLADO NAS TELAS
+  - UI/ui_theme.tres (ligado em project.godot): todo botão/slider/campo selecionado ganha uma borda ciano (indicador
+    de seleção). Vale para menus, seletor de fases, painel de morte/pausa, escolha de dificuldade, prólogo e o botão
+    final.
+  - Telas com botão já nascem com um botão selecionado: menu principal, seletor de fases, painéis de morte/pausa,
+    prólogo (botão CONTINUAR; ESC/B volta uma página), escolha de dificuldade (já tinha). Direcional/analógico/setas
+    trocam de botão, A/ENTER confirma (mapa padrão do Godot "ui_*").
+  - InputHints: se o jogador usar direcional/analógico/setas numa tela de botões e nada estiver selecionado, ele seleciona o
+    primeiro botão visível. Falas da Punk: avançar com E/Enter/Espaço/clique ou A/B (delay de 1,5 s da V17).
+  - A detecção do dispositivo e os ícones/nomes (que mudam sozinhos) são da V17; não mudaram.
+  Observação: não existe suporte a mouse virtual no controle; tudo se navega por foco.
+
+4) MÚSICAS (tutorial, intro, boss)
+  *** O projeto não tinha nenhuma música para essas partes (só "Endless Cyber Runner.mp3" e efeitos). Como você pediu
+  *** para adicionar, GEREI TRÊS TRILHAS ORIGINAIS POR CÓDIGO (síntese em Python, tools/generate_music.py). São
+  *** PROVISÓRIAS e simples: eu não consigo ouvi-las, então o ajuste fino de gosto/mixagem é com você. Para trocar,
+  *** substitua os .ogg (mesmo nome) ou mude o caminho em music_manager.gd > TRACKS.
+   - intro  (sounds/intro/intro.ogg, 72 BPM, 40 s): pads lentos em Lá menor + arpejo esparso com eco, pulso grave;
+     expectativa e atmosfera. Começa quando o prólogo abre (fade in) e faz transição (fade) para a trilha do tutorial.
+   - tutorial (sounds/tutorial/tutorial.ogg, 96 BPM, 40 s): arpejo leve, pad e batida suave, volume baixo (-11 dB) para
+     não atrapalhar a leitura das instruções.
+   - boss (sounds/boss/boss.ogg, 148 BPM, 26 s): baixo em colcheias, bumbo/caixa/chimbal e arpejo rápido, em Mi menor.
+     A arena (Boss/boss_arena.gd) chama MusicManager.play_boss_music() quando a luta COMEÇA e stop_music() (fade) quando
+     o boss MORRE; depois toca o final (happy end) na sequência de créditos.
+  music_manager.gd foi reescrito (API antiga mantida): um só player (nunca duas músicas juntas); tabela TRACKS (caminho +
+  volume), SCENE_TRACKS (prólogo, tutorial), MUSIC_SCENES (música normal; não reinicia entre cenas), fade entre trilhas,
+  trilhas em loop, e ao trocar de cena o efeito de boss/final é desfeito e a trilha da nova cena entra. Menu: sem música.
+  AINDA FALTA: a pasta sounds/happy end/ continua VAZIA (nenhum arquivo de áudio chamado happy end).
+
+5) LORE DO PRÓLOGO  (intro_cinematic.gd, editável no Inspector do nó)
+  Antes havia só "Neste mundo, existem 7 grandes IAs..." e marcadores "[ESCREVA AQUI...]". Mantive essa frase e escrevi 3
+  páginas curtas (cada uma cabe em ~5 linhas): (1) as 7 IAs foram criadas para cuidar de tudo; deixaram de obedecer, se
+  trancaram em núcleos e passaram a decidir quem circula, trabalha e é descartado. (2) quem resistiu sumiu; um núcleo
+  pode ser desligado por dentro; o plano se chama Cyberkill (derrubar as sete IAs, um núcleo por vez). (3) o Biker é um
+  mensageiro das ruas; a Punk é a hacker que o guia pelo fone e já viu o que há dentro dos núcleos; o treinamento começa.
+  Coerente com o que já existia (núcleo da IA, "outros núcleos por aí", Punk, Biker). Troquei o texto dos marcadores,
+  adicionei a página 3 (Chapter Title Page 3 / Lore Text Page 3) e removi o aviso "atribua seu áudio ao nó Music" (a
+  trilha vem do MusicManager). Edite o texto se algo destoar da sua história.
+
+7) DUMMY DO OUTRO LADO  (Enemies/enemy_dummy.gd)
+  Novo campo Mirrored (ligado por padrão): o sprite é espelhado (flip_h e offset invertido). O Dummy é simétrico, então a
+  mudança visível são as faíscas do golpe, que agora aparecem do lado esquerdo (de onde o jogador chega). Não mexi na
+  posição, hitbox, vida nem animações. Se "lado" significava outra coisa (ex.: mudar a posição na fase), me diga.
+
+8) e 12) FUNDO DO LEVEL FÁCIL DA FASE 1 (level-1-cut.tscn)
+  Interpretei "o sistema de fundo de referência" como o fundo da fase 1 MÉDIA (Level01Entrance.tscn): céu (FundoCeu,
+  CanvasLayer + sky_background), camadas de nuvem e poeira (Parallax2D) e a fileira de prédios da cidade (Sprite2D em
+  y=473). Copiei esses nós para o level-1-cut.tscn com as MESMAS texturas, scripts, posições e escalas (prédios: Scale
+  1,1232638 x 1,1851852; mesmas camadas e mesmo ritmo de parallax), antes do mapa e do jogador (ordem de camadas igual à da
+  fase média). Os nós novos se chamam FundoCeu, FundoNuvem, FundoPoeira, FundoCidade1..5 e FundoParallax. O fundo de tijolos
+  do submundo (FundoSubmundo) continua por baixo, em y >= 820, igual ao da fase média. Nada na fase média mudou.
+  Se por "fundo" você se referia a outra coisa (o Sprite2D5 da fase média é só um tile marcador, não um fundo), me avise.
+
+10) RATO (Rat/rat.gd)
+  Novo campo Wait Until Visible (ligado). O rato fica parado (só a gravidade age, animação pausada no 1º quadro) até o
+  VisibleOnScreenNotifier2D (criado por código, acompanha a câmera do jogador) avisar que ele entrou na área visível;
+  aí ativa e anda normalmente. Depois de ativado nunca "desativa": se sair da tela e voltar, a movimentação não reinicia.
+  Enquanto está parado ele não aciona o "sumir" por parede/borda/preso. Sem o campo ligado, o comportamento é o antigo.
+
+11) PASSAGEM SECRETA (Narrator/passage_warning_trigger.tscn, nó AvisoPassagemSecreta em Level01Entrance.tscn)
+  Area2D de 420x420 centrada em (-134, 830), em volta dos tiles da passagem (x -206..-62, y 656..992). Ao entrar sem ter
+  usado o botão (campo Button -> BotaoPassagemSecreta, lê interactive_button.gd > used), a Punk e o Biker conversam: Punk
+  "Ei, Biker! Você precisa ativar a passagem secreta antes de continuar!" / Biker "Entendido. Vou procurar o mecanismo
+  para liberar a passagem." (editáveis no Inspector). Se o botão já foi apertado, nada aparece. Dispara uma vez por entrada
+  (não repete enquanto o jogador fica dentro); nada é bloqueado. O Narrator agora tem retrato por falante: "Biker" usa
+  o sprite do Biker (Biker_idle.png), "Punk" o da Punk.
+
+PROBLEMAS PENDENTES / ATENÇÃO
+  - Nada foi executado: foco/seleção, layout do painel, áudio, câmera e colisões precisam de teste.
+  - Músicas provisórias geradas por código (gosto e volume a conferir); happy end ainda sem arquivo.
+  - Tutorial.tscn: o prólogo aponta para "res://Tutorial.tscn" (com T maiúsculo) e o arquivo é "tutorial.tscn". Funciona no
+    Windows, falha em sistemas sensíveis a maiúsculas (Linux/Mac). Não alterei.
+  - O fundo do Fácil usa os mesmos nós da fase média: se você mexer nos fundos de uma, lembre de copiar para a outra.
+
+COMO TESTAR
+  1. Tutorial: redimensione a janela (e use 16:9, 4:3, ultrawide): o painel de teclas fica à esquerda, no centro vertical,
+     sem cortes; o fundo cobre a tela e não se mexe quando o personagem anda. Troque teclado/controle: ícones mudam.
+  2. Controle: menu principal, seletor de fases, prólogo, escolha de dificuldade, painel de morte e pausa: um botão já vem
+     selecionado (borda ciano); direcional troca; A confirma; B/ESC volta no prólogo.
+  3. Música: prólogo -> trilha intro; tutorial -> trilha tutorial (baixa); cidade/fases -> "Endless Cyber Runner"; boss -> trilha
+     boss ao começar a luta, fade ao morrer, depois happy end (se existir o arquivo). Menu: silêncio. Nunca duas ao mesmo tempo.
+  4. Prólogo: 3 páginas de lore; CONTINUAR/VOLTAR; ESC/B volta.
+  5. Dummy (tutorial): atire; as faíscas saem do lado esquerdo; 6 acertos o quebram.
+  6. Fácil: Fase 1 com céu, nuvens e prédios iguais aos da fase média; atrás do mapa e do jogador.
+  7. Rato: fique longe da tela: ele não anda; aproxime a câmera: ele entra andando; saia e volte: não reinicia.
+  8. Passagem secreta (fase 1 média): chegue perto SEM apertar o botão: conversa Punk x Biker; aperte o botão (câmera mostra a
+     passagem) e volte: nenhuma conversa.

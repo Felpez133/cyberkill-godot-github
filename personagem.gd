@@ -554,11 +554,15 @@ func _show_panel(title_text: String, first_text: String, second_text: String, th
 	title.text = title_text
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
+	var first_button: Button = null
 	for entry in [[first_text, 0], [second_text, 1], [third_text, 2]]:
 		var b := Button.new()
 		b.text = entry[0]
 		box.add_child(b)
 		b.pressed.connect(_on_overlay_choice.bind(entry[1], is_death))
+		if first_button == null:
+			first_button = b
+	first_button.grab_focus() # teclado/controle: já começa com a primeira opção selecionada
 	if is_death:
 		get_tree().paused = true
 

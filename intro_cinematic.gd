@@ -1,11 +1,14 @@
 extends Node2D
 
 @export var chapter_title: String = "CYBERKILL — PRÓLOGO"
-## Página 1 do prólogo (edite pelo Inspector).
-@export_multiline var lore_text: String = "Neste mundo, existem 7 grandes IAs...\n\n[ESCREVA AQUI O RESTANTE DA PÁGINA 1 DA HISTÓRIA]"
-## Página 2 do prólogo: reservada para a lore (edite pelo Inspector).
+## Páginas do prólogo (edite pelo Inspector). Cada página cabe em até ~5 linhas na caixa de texto.
+## Lore: as 7 grandes IAs, o que elas fizeram, o plano "Cyberkill" e quem são o Biker e a Punk.
+## (A trilha sonora do prólogo é tocada pelo autoload MusicManager: trilha "intro".)
+@export_multiline var lore_text: String = "Neste mundo, existem 7 grandes IAs. Foram criadas para cuidar de tudo: energia, transporte, comida e segurança.\n\nUm dia, elas deixaram de obedecer. Cada uma se trancou em um núcleo e passou a decidir sozinha quem circula, quem trabalha e quem é descartado."
 @export var chapter_title_page_2: String = "CYBERKILL — PRÓLOGO (PARTE 2)"
-@export_multiline var lore_text_page_2: String = "[ESCREVA AQUI A LORE — PÁGINA 2]\n\nEste espaço está reservado para a continuação da história."
+@export_multiline var lore_text_page_2: String = "Quem tentou resistir sumiu. Sobrou só um boato: um núcleo pode ser desligado por dentro, por alguém que atravesse as defesas que as próprias IAs construíram.\n\nO plano tem nome: Cyberkill. Derrubar as sete IAs, um núcleo de cada vez."
+@export var chapter_title_page_3: String = "CYBERKILL — PRÓLOGO (PARTE 3)"
+@export_multiline var lore_text_page_3: String = "Você é o Biker, um mensageiro das ruas, rápido demais para ser rastreado. No seu fone, uma voz guia cada passo: Punk, uma hacker que já viu o que há dentro dos núcleos e se recusa a ficar parada.\n\nAntes de enfrentar a primeira IA, aprenda a se mover. O treinamento começa agora."
 @export var camera_pan_duration: float = 12.0
 @export var camera_end_x: float = 1320.0
 @export_file("*.tscn") var next_scene: String = "res://Tutorial.tscn"
@@ -26,8 +29,8 @@ var bg_width := 0.0
 ]
 
 func _ready() -> void:
-	titles = [chapter_title, chapter_title_page_2]
-	pages = [lore_text, lore_text_page_2]
+	titles = [chapter_title, chapter_title_page_2, chapter_title_page_3]
+	pages = [lore_text, lore_text_page_2, lore_text_page_3]
 	_build_overlay()
 	_show_page(0)
 	if music.stream != null:
@@ -101,15 +104,6 @@ func _build_overlay() -> void:
 	story.add_theme_color_override("font_color", Color(0.94, 0.96, 1.0))
 	root.add_child(story)
 
-	var music_hint := Label.new()
-	music_hint.name = "MusicSlotHint"
-	music_hint.text = "TRILHA SONORA: atribua seu áudio ao nó Music no Inspector"
-	music_hint.position = Vector2(50, 626)
-	music_hint.size = Vector2(700, 18)
-	music_hint.add_theme_font_size_override("font_size", 11)
-	music_hint.add_theme_color_override("font_color", Color(0.55, 0.62, 0.72))
-	root.add_child(music_hint)
-
 	var page_label := Label.new()
 	page_label.name = "PageIndicator"
 	page_label.position = Vector2(900, 480)
@@ -154,6 +148,8 @@ func _show_page(index: int) -> void:
 	overlay.get_node("BackButton").visible = current_page > 0
 	var is_last := current_page == pages.size() - 1
 	overlay.get_node("ContinueButton").text = "COMEÇAR" if is_last else "CONTINUAR"
+	# Teclado/controle: o botão principal já nasce selecionado (setas/direcional trocam de botão).
+	(overlay.get_node("ContinueButton") as Button).grab_focus()
 
 func _next_page() -> void:
 	if current_page >= pages.size() - 1:
@@ -176,3 +172,11 @@ func _go_to_next_scene() -> void:
 
 func _finish_transition() -> void:
 	get_tree().change_scene_to_file(next_scene)
+
+
+## B/ESC do controle ou teclado volta uma página (o avançar é o botão selecionado, com A/ENTER).
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and current_page > 0 and not transition_started:
+		_previous_page()
+		get_viewport().set_input_as_handled()
+

@@ -7,6 +7,7 @@ func _ready() -> void:
 		button.disabled = not PlayerData.world_unlocked[i]
 		button.text = "MUNDO %d%s" % [i + 1, "" if PlayerData.world_unlocked[i] else "  🔒"]
 		button.pressed.connect(_on_world_pressed.bind(i))
+	get_node("Worlds/World1").grab_focus() # teclado/controle: começa selecionado
 func _on_world_pressed(index: int) -> void:
 	if index > 1 or not PlayerData.world_unlocked[index]:
 		status_label.text = "Este mundo ainda está bloqueado."

@@ -50,6 +50,10 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	# Navegação por teclado/controle numa tela de botões sem nada selecionado: seleciona o primeiro.
+	if event.is_pressed() and (event.is_action("ui_up") or event.is_action("ui_down") \
+			or event.is_action("ui_left") or event.is_action("ui_right") or event.is_action("ui_accept")):
+		_ensure_focus.call_deferred()
 	var gamepad_now := using_gamepad
 	if event is InputEventKey:
 		if not event.pressed or event.echo:
@@ -75,6 +79,30 @@ func _input(event: InputEvent) -> void:
 		using_gamepad = gamepad_now
 		_refresh_prompts()
 		device_changed.emit(using_gamepad)
+
+
+## Se há botões visíveis e nenhum está selecionado, seleciona o primeiro (o indicador de seleção
+## vem do tema UI/ui_theme.tres). Não faz nada durante o jogo normal (sem botões na tela).
+func _ensure_focus() -> void:
+	if get_viewport().gui_get_focus_owner() != null:
+		return
+	var target := _find_focusable(get_tree().root)
+	if target != null:
+		target.grab_focus()
+
+
+func _find_focusable(node: Node) -> Control:
+	if node is Control:
+		var control := node as Control
+		if control.is_visible_in_tree() and control.focus_mode == Control.FOCUS_ALL \
+				and (control is BaseButton or control is Range):
+			if not (control is BaseButton and (control as BaseButton).disabled):
+				return control
+	for child in node.get_children():
+		var found := _find_focusable(child)
+		if found != null:
+			return found
+	return null
 
 
 func _update_style(device_id: int) -> void:
