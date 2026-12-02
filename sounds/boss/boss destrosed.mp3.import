@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://epwe3by60kiu"
+path="res://.godot/imported/boss destrosed.mp3-68db2453213669022bed294f5f009ca3.mp3str"
+
+[deps]
+
+source_file="res://sounds/boss/boss destrosed.mp3"
+dest_files=["res://.godot/imported/boss destrosed.mp3-68db2453213669022bed294f5f009ca3.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

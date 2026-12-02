@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://wd2c1ciy78jd"
+path="res://.godot/imported/error sound.mp3-f13ccd1c26518596000233a81bd20744.mp3str"
+
+[deps]
+
+source_file="res://sounds/error sound/error sound.mp3"
+dest_files=["res://.godot/imported/error sound.mp3-f13ccd1c26518596000233a81bd20744.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

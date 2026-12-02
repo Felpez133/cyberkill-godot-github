@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://ci57ima655jvc"
+path="res://.godot/imported/boss hit.mp3-cdb9c97a13ccb826c30e596a5c917d51.mp3str"
+
+[deps]
+
+source_file="res://sounds/boss/boss hit.mp3"
+dest_files=["res://.godot/imported/boss hit.mp3-cdb9c97a13ccb826c30e596a5c917d51.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

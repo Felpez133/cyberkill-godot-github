@@ -2,17 +2,10 @@
 
 [ext_resource type="PackedScene" uid="uid://bg0yddsk87itx" path="res://map-cut.tscn" id="1_f050h"]
 [ext_resource type="PackedScene" uid="uid://m3hbtu3vgbox" path="res://player.tscn" id="2_f1v0n"]
-[ext_resource type="Texture2D" uid="uid://b534j53bqc8fs" path="res://sprites/fundo beta/city 4/7 - Copia.png" id="2_nlnkr"]
-[ext_resource type="Texture2D" uid="uid://bycn6557dfrnu" path="res://sprites/fundo beta/city 4/7.png" id="2_xjdo3"]
 [ext_resource type="PackedScene" path="res://wall_jump_crate.tscn" id="3_7slqm"]
-[ext_resource type="Texture2D" uid="uid://dvtnoqfpbtps6" path="res://sprites/fundo beta/city 4/8.png" id="3_x2mlw"]
-[ext_resource type="Texture2D" uid="uid://cfsg7jpulay38" path="res://sprites/fundo beta/city 4/7 - Copia (2).png" id="4_gj0go"]
-[ext_resource type="Texture2D" uid="uid://mnbl5ccoyymg" path="res://sprites/fundo beta/city 4/3.png" id="6_it8wg"]
 [ext_resource type="PackedScene" path="res://PowerUps/powerup_randon.tscn" id="9_0b55f"]
 [ext_resource type="PackedScene" path="res://PowerUps/powerup_infi_life.tscn" id="11_dnkmy"]
-[ext_resource type="Texture2D" uid="uid://dvbpwovr7f463" path="res://sprites/fundo beta/city 4/1.png" id="13_sky"]
 [ext_resource type="PackedScene" path="res://Enemies/enemy_bb9_fase1.tscn" id="20_bb9"]
-[ext_resource type="Script" uid="uid://dshoo5aow55k8" path="res://sky_background.gd" id="20_sky"]
 [ext_resource type="PackedScene" uid="uid://qjdv7op0tsba" path="res://Enemies/enemy_cyborg.tscn" id="21_cyborg"]
 [ext_resource type="PackedScene" uid="uid://bu2x654f207ol" path="res://Enemies/enemy_tank.tscn" id="22_tank"]
 [ext_resource type="PackedScene" uid="uid://dxtm5r13fdvcv" path="res://powerup_vida.tscn" id="23_vida"]
@@ -23,14 +16,21 @@
 [ext_resource type="PackedScene" path="res://Doors/closed_door.tscn" id="33_door"]
 [ext_resource type="PackedScene" uid="uid://7p64i08v52he" path="res://button.tscn" id="34_button"]
 [ext_resource type="Script" uid="uid://dcnkacoaimq4l" path="res://systems/underground_background.gd" id="60_underbg"]
+[ext_resource type="Texture2D" uid="uid://dvbpwovr7f463" path="res://sprites/fundo beta/city 4/1.png" id="13_sky"]
+[ext_resource type="Texture2D" uid="uid://bycn6557dfrnu" path="res://sprites/fundo beta/city 4/7.png" id="2_xjdo3"]
+[ext_resource type="Texture2D" uid="uid://b534j53bqc8fs" path="res://sprites/fundo beta/city 4/7 - Copia.png" id="2_nlnkr"]
+[ext_resource type="Texture2D" uid="uid://cfsg7jpulay38" path="res://sprites/fundo beta/city 4/7 - Copia (2).png" id="4_gj0go"]
+[ext_resource type="Texture2D" uid="uid://dvtnoqfpbtps6" path="res://sprites/fundo beta/city 4/8.png" id="3_x2mlw"]
+[ext_resource type="Texture2D" uid="uid://mnbl5ccoyymg" path="res://sprites/fundo beta/city 4/3.png" id="6_it8wg"]
+[ext_resource type="Script" uid="uid://dshoo5aow55k8" path="res://sky_background.gd" id="20_sky"]
 
 [node name="Node2D" type="Node2D" unique_id=594964757]
 
-[node name="FundoCeu" type="CanvasLayer" parent="." unique_id=1252182133]
+[node name="FundoCeu" type="CanvasLayer" parent="."]
 layer = -100
 script = ExtResource("20_sky")
 
-[node name="Fundo" type="TextureRect" parent="FundoCeu" unique_id=637643810]
+[node name="Fundo" type="TextureRect" parent="FundoCeu"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -41,55 +41,55 @@ texture = ExtResource("13_sky")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="FundoNuvem" type="Parallax2D" parent="." unique_id=2140535786]
+[node name="FundoNuvem" type="Parallax2D" parent="."]
 scale = Vector2(1.1232637, 1.1851851)
 repeat_size = Vector2(475, 0)
 
-[node name="Sprite" type="Sprite2D" parent="FundoNuvem" unique_id=45805921]
+[node name="Sprite" type="Sprite2D" parent="FundoNuvem"]
 position = Vector2(501.21793, 419.34378)
 scale = Vector2(0.85085046, 0.8255209)
 texture = ExtResource("3_x2mlw")
 
-[node name="FundoPoeira" type="Parallax2D" parent="." unique_id=1908969159]
+[node name="FundoPoeira" type="Parallax2D" parent="."]
 scale = Vector2(1.1232638, 1.1851851)
 repeat_size = Vector2(475, 0)
 
-[node name="Sprite" type="Sprite2D" parent="FundoPoeira" unique_id=2084608940]
+[node name="Sprite" type="Sprite2D" parent="FundoPoeira"]
 position = Vector2(501.21793, 419.34378)
 scale = Vector2(0.85085046, 0.8255209)
 texture = ExtResource("3_x2mlw")
 
-[node name="FundoCidade1" type="Sprite2D" parent="." unique_id=488736689]
+[node name="FundoCidade1" type="Sprite2D" parent="."]
 position = Vector2(325.71603, 473.4815)
 scale = Vector2(1.1398749, 1.1819845)
 texture = ExtResource("4_gj0go")
 
-[node name="FundoCidade2" type="Sprite2D" parent="." unique_id=1048717421]
+[node name="FundoCidade2" type="Sprite2D" parent="."]
 position = Vector2(1623, 473)
 scale = Vector2(1.1232638, 1.1851852)
 texture = ExtResource("2_nlnkr")
 
-[node name="FundoCidade3" type="Sprite2D" parent="." unique_id=216178868]
+[node name="FundoCidade3" type="Sprite2D" parent="."]
 position = Vector2(976, 473)
 scale = Vector2(1.1232638, 1.1851852)
 texture = ExtResource("2_xjdo3")
 
-[node name="FundoCidade4" type="Sprite2D" parent="." unique_id=1048469562]
+[node name="FundoCidade4" type="Sprite2D" parent="."]
 position = Vector2(2917, 473)
 scale = Vector2(1.1232638, 1.1851852)
 texture = ExtResource("2_xjdo3")
 
-[node name="FundoCidade5" type="Sprite2D" parent="." unique_id=1422198810]
+[node name="FundoCidade5" type="Sprite2D" parent="."]
 position = Vector2(2270, 473)
 scale = Vector2(1.1232638, 1.1851852)
 texture = ExtResource("2_xjdo3")
 
-[node name="FundoParallax" type="Parallax2D" parent="." unique_id=369686515]
+[node name="FundoParallax" type="Parallax2D" parent="."]
 scale = Vector2(1.1232637, 1.1851851)
 repeat_size = Vector2(475, 0)
 repeat_times = 4
 
-[node name="Sprite" type="Sprite2D" parent="FundoParallax" unique_id=1159808359]
+[node name="Sprite" type="Sprite2D" parent="FundoParallax"]
 position = Vector2(1260.612, 393.18753)
 scale = Vector2(0.85085046, 0.8255209)
 texture = ExtResource("6_it8wg")
@@ -169,7 +169,7 @@ position = Vector2(806, 1629)
 position = Vector2(214, 1636)
 
 [node name="PowerUpVida2" parent="PowerUps" unique_id=1953376578 instance=ExtResource("23_vida")]
-position = Vector2(-960, 2925)
+position = Vector2(-934, 2923)
 
 [node name="PowerUpInfiLife" parent="PowerUps" unique_id=1352304489 instance=ExtResource("11_dnkmy")]
 position = Vector2(-2531, 2024)
@@ -190,20 +190,20 @@ position = Vector2(-2803, 1908)
 size = Vector2(32, 336)
 
 [node name="BotaoPortaCubo" parent="." unique_id=1930497367 instance=ExtResource("34_button")]
-position = Vector2(-2176, 2913)
+position = Vector2(-2184, 2911)
 prompt_text = "{interact}  —  ABRIR A PORTA"
 activated_text = "PORTA ABERTA!"
 vanish_targets = Array[NodePath]([NodePath("../PortaCubo")])
 camera_focus = NodePath("../PortaCubo")
 
 [node name="BotaoVoltarCidade" parent="." unique_id=1066483555 instance=ExtResource("34_button")]
-position = Vector2(-3989, 2016)
+position = Vector2(-3997, 2002)
 prompt_text = "{interact}  —  VOLTAR PARA A CIDADE"
 action = 1
 unlock_world_index = 1
 
 [node name="SetaBotaoPorta" parent="." unique_id=1664399749 instance=ExtResource("31_arrow")]
-position = Vector2(-2181, 2880)
+position = Vector2(-2200, 2880)
 tier = 1
 angle_degrees = 90
 
@@ -213,7 +213,7 @@ tier = 1
 angle_degrees = 90
 
 [node name="SetaSaida" parent="." unique_id=652097522 instance=ExtResource("31_arrow")]
-position = Vector2(509, 2871)
+position = Vector2(650, 2860)
 angle_degrees = 90
 
 [node name="DicaInicio" parent="." unique_id=107935494 instance=ExtResource("32_dnt")]
@@ -229,6 +229,13 @@ lines_easy = PackedStringArray("Esse é um item de vida: encoste nele para recup
 lines_medium = PackedStringArray("Item de vida: recupera um coração.")
 narration_id = "dif_cut_vida"
 size = Vector2(300, 200)
+
+[node name="DicaPorta" parent="." unique_id=1690623896 instance=ExtResource("32_dnt")]
+position = Vector2(-1000, 2850)
+lines_easy = PackedStringArray("Aquela porta no fim do corredor está trancada.", "Procure um botão na parte mais estreita do mapa, no túnel à esquerda. Chegue perto dele e aperte {interact} para abrir a porta.")
+lines_medium = PackedStringArray("Porta trancada: ela só abre com um botão em algum lugar do mapa.")
+narration_id = "dif_cut_porta"
+size = Vector2(500, 300)
 
 [node name="DicaBotao" parent="." unique_id=133428972 instance=ExtResource("32_dnt")]
 position = Vector2(-2150, 2890)

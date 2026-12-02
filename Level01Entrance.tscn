@@ -172,13 +172,19 @@ position = Vector2(897, 1275)
 position = Vector2(453, 4188)
 
 [node name="Rat" parent="." unique_id=782071777 instance=ExtResource("8_qk43d")]
-position = Vector2(1005, 1277)
+position = Vector2(989, 1272)
 
 [node name="NarradoraInicio" parent="." unique_id=1439175515 instance=ExtResource("11_narrator")]
 position = Vector2(330, 560)
 lines = PackedStringArray("Muito bem, Biker. Esta é a Fase 1. Daqui para frente o caminho é fechado por portas e botões.", "Fique de olho nos avisos na tela: sempre que aparecer {interact}, é porque dá para interagir com alguma coisa.", "Dizem que existe uma passagem secreta por aqui... Procure um botão e aperte {interact} para destravar.")
 narration_id = "fase1_inicio"
 size = Vector2(500, 400)
+
+[node name="NarradoraPorta" parent="." unique_id=440279090 instance=ExtResource("11_narrator")]
+position = Vector2(1090, 580)
+lines = PackedStringArray("Aquela porta só abre de um lado: o lado de cá. Chegue perto e aperte {interact}.", "Se tentar abrir pelo outro lado, ela continua trancada.")
+narration_id = "fase1_porta"
+size = Vector2(220, 300)
 
 [node name="PortaMaoUnica" parent="." unique_id=1626925091 instance=ExtResource("10_door")]
 position = Vector2(-1496, 669)
@@ -312,13 +318,13 @@ position = Vector2(1043, 2971)
 [node name="PowerUps" type="Node2D" parent="." unique_id=1412163430]
 
 [node name="PowerUpVida" parent="PowerUps" unique_id=1120028887 instance=ExtResource("23_682fh")]
-position = Vector2(-1033, 4207)
+position = Vector2(852, 891)
 
 [node name="PowerUpInfiLife2" parent="PowerUps" unique_id=837813677 instance=ExtResource("21_infi")]
 position = Vector2(-300, 628)
 
 [node name="PowerUpRandon" parent="PowerUps" unique_id=1314142425 instance=ExtResource("22_randon")]
-position = Vector2(594, 1615)
+position = Vector2(531, 1599)
 
 [node name="PowerUpVida2" parent="PowerUps" unique_id=387041361 instance=ExtResource("23_682fh")]
 position = Vector2(-789, 1132)
@@ -390,14 +396,14 @@ narration_id = "dif_f1_checkpoint"
 size = Vector2(300, 200)
 
 [node name="DicaVidaF1" parent="." unique_id=1357951145 instance=ExtResource("32_dnt")]
-position = Vector2(-1135, 4203)
+position = Vector2(906, 610)
 lines_easy = PackedStringArray("Item de vida: encoste nele para recuperar um coração. Se a vida estiver cheia, ele espera por você.")
 lines_medium = PackedStringArray("Item de vida: recupera um coração.")
 narration_id = "dif_f1_vida"
 size = Vector2(300, 200)
 
 [node name="DicaPowerUpF1" parent="." unique_id=1034471785 instance=ExtResource("32_dnt")]
-position = Vector2(562, 1614)
+position = Vector2(531, 1570)
 lines_easy = PackedStringArray("Esse é um power-up: encoste para receber um efeito temporário. Leia a mensagem que aparece para saber o que ele faz.")
 lines_medium = PackedStringArray("Power-up: efeito temporário.")
 narration_id = "dif_f1_powerup"
@@ -419,7 +425,7 @@ shape = SubResource("RectangleShape2D_sn0t7")
 [node name="EnemyVerity" parent="area bloquada" unique_id=562437635 instance=ExtResource("24_verity")]
 position = Vector2(-3492, 3078)
 
-[node name="AvisoPassagemSecreta" parent="." unique_id=1543122534 instance=ExtResource("90_passwarn")]
+[node name="AvisoPassagemSecreta" parent="." instance=ExtResource("90_passwarn")]
 position = Vector2(-134, 830)
-button = NodePath("../BotaoPassagemSecreta")
 size = Vector2(420, 420)
+button = NodePath("../BotaoPassagemSecreta")

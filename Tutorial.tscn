@@ -499,7 +499,7 @@ scale = Vector2(1.1751826, 1.25)
 color = Color(0.025, 0.025, 0.08, 1)
 polygon = PackedVector2Array(0, 0, 2740, 0, 2740.0002, 447.92044, 2740, 900, 0, 900)
 
-[node name="FundoFixo" type="CanvasLayer" parent="." unique_id=318179598]
+[node name="FundoFixo" type="CanvasLayer" parent="." unique_id=1178701756]
 layer = -20
 script = ExtResource("80_fixedbg")
 texture = ExtResource("81_bgtex")
