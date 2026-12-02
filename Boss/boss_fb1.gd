@@ -63,6 +63,8 @@ enum State { SLEEPING, ACTIVE, SHOOTING, AIRBORNE, ENRAGING, DEAD }
 @export var spread_windup: float = 0.3
 @export var bullet_speed: float = 300.0
 @export var bullet_damage: int = 1
+## Dano do tiro na FASE 2 (boss enfurecido) quando a dificuldade é MÉDIO ou DIFÍCIL.
+@export var phase2_bullet_damage: int = 2
 ## Ângulo (graus) entre os tiros do leque da fase 2.
 @export var spread_angle: float = 14.0
 
@@ -231,6 +233,7 @@ func _start_attack_jump(dir: float, distance: float) -> void:
 	state = State.AIRBORNE
 	jump_timer = randf_range(jump_interval_min, jump_interval_max)
 	sprite.play(&"jump")
+	Sfx.play("jump")
 
 
 func _start_climb_jump(dir: float, obstacle_height: float) -> void:
@@ -242,6 +245,7 @@ func _start_climb_jump(dir: float, obstacle_height: float) -> void:
 	air_time = 0.0
 	state = State.AIRBORNE
 	sprite.play(&"jump")
+	Sfx.play("jump")
 
 
 func _process_airborne(delta: float) -> void:
@@ -321,7 +325,7 @@ func _fire() -> void:
 		var bullet := BULLET_SCENE.instantiate()
 		bullet.direction = base_direction.rotated(deg_to_rad(angle))
 		bullet.speed = bullet_speed * (1.15 if enraged else 1.0)
-		bullet.damage = bullet_damage
+		bullet.damage = phase2_bullet_damage if (enraged and not Difficulty.is_easy()) else bullet_damage
 		# Primeiro entra na cena, depois posiciona (vale para cenas cuja raiz não fica em 0,0).
 		get_tree().current_scene.add_child(bullet)
 		bullet.global_position = origin
@@ -367,6 +371,7 @@ func take_damage(amount: float) -> void:
 	if health <= 0.0:
 		_die()
 		return
+	Sfx.play("impact")
 	if second_phase_enabled and not enraged and not enrage_pending and health <= max_health * enrage_health_ratio:
 		enrage_pending = true
 	if state == State.ACTIVE:
@@ -375,6 +380,8 @@ func take_damage(amount: float) -> void:
 
 func _die() -> void:
 	state = State.DEAD
+	Sfx.play("boss_death")
+	Sfx.play("error")
 	invulnerable = true
 	climbing = false
 	if contact_area != null:

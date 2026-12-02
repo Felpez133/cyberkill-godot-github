@@ -16,8 +16,8 @@ const MUSIC_PATH := "res://sounds/BackgroundMusic/Endless Cyber Runner.mp3"
 const TRACKS := {
 	"normal": {"path": MUSIC_PATH, "db": -3.5},
 	"intro": {"path": "res://sounds/intro/intro.ogg", "db": -6.0},
-	"tutorial": {"path": "res://sounds/tutorial/tutorial.ogg", "db": -11.0}, # baixa, para não atrapalhar a leitura
-	"boss": {"path": "res://sounds/boss/boss.ogg", "db": -1.0},
+	"tutorial": {"path": "res://sounds/tutorial/tutorial.mp3", "db": -5.0}, # baixa, para não atrapalhar a leitura
+	"boss": {"path": "res://sounds/boss/boss.mp3", "db": -4.0},
 }
 ## Chaves em minúsculas (o caminho da cena é comparado em minúsculas).
 const SCENE_TRACKS := {
@@ -94,6 +94,7 @@ func stop_music() -> void:
 
 ## Trilha do boss: chamada pela arena quando a luta começa (troca a música atual com fade, sem sobrepor).
 func play_boss_music() -> void:
+	print("[MusicManager] música do boss: ", TRACKS["boss"]["path"])
 	forced_key = "boss"
 	_switch_to("boss")
 
@@ -133,6 +134,7 @@ func _switch_to(key: String) -> void:
 ## Fade out da música atual (se houver), troca o stream e faz fade in. Nunca toca duas ao mesmo tempo.
 func _play_stream(key: String, stream: AudioStream, db: float) -> void:
 	current_key = key
+	print("[MusicManager] tocando '", key, "' (", db, " dB)")
 	if tween:
 		tween.kill()
 	tween = create_tween()
@@ -147,6 +149,13 @@ func _play_stream(key: String, stream: AudioStream, db: float) -> void:
 
 
 func _load_stream(path: String) -> AudioStream:
+	# Se o arquivo não existir com essa extensão, tenta as outras (mp3/ogg/wav).
+	if path != "" and not ResourceLoader.exists(path):
+		for ext: String in ["mp3", "ogg", "wav"]:
+			var alt: String = path.get_basename() + "." + ext
+			if ResourceLoader.exists(alt):
+				path = alt
+				break
 	if path == "" or not ResourceLoader.exists(path):
 		return null
 	if not _stream_cache.has(path):

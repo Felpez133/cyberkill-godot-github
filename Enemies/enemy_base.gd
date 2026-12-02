@@ -202,6 +202,7 @@ func take_damage(amount: float) -> void:
 
 	health -= amount
 	flash_timer = 0.16
+	Sfx.play("impact")
 
 	if health <= 0:
 		_dead = true

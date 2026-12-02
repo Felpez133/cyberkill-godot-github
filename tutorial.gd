@@ -160,24 +160,35 @@ func _show_difficulty_choice() -> void:
 	body.position = Vector2(28, 68)
 	body.size = Vector2(970, 190)
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.add_theme_font_size_override("font_size", 18)
+	body.add_theme_font_size_override("font_size", 16)
 	body.add_theme_color_override("font_color", Color(0.94, 0.96, 1.0))
-	body.text = "Agora que você já conhece os controles, escolha como será a campanha. A escolha vale até o fim dela.\n\nFÁCIL: mapas menores, menos inimigos e com menos vida, bosses de uma fase só e mais setas e dicas ensinando as mecânicas.\n\nMÉDIO: mapas maiores, mais inimigos com a vida padrão, bosses de duas fases e menos setas, só com introduções curtas."
+	body.text = "Agora que você já conhece os controles, escolha como será a campanha. A escolha vale até o fim dela.\n\nFÁCIL: mapas menores, menos inimigos e com menos vida, bosses de uma fase só e mais setas e dicas ensinando as mecânicas.\n\nMÉDIO: mapas maiores, mais inimigos com a vida padrão, bosses de duas fases e menos setas, só com introduções curtas.\n\nDIFÍCIL: igual ao médio, mas você tem só 1 vida e os inimigos têm 40% mais vida."
 	panel.add_child(body)
 
 	var easy_button := Button.new()
-	easy_button.position = Vector2(150, 295)
-	easy_button.size = Vector2(300, 56)
+	easy_button.position = Vector2(60, 295)
+	easy_button.size = Vector2(280, 56)
 	easy_button.text = "FÁCIL"
 	easy_button.pressed.connect(_on_difficulty_chosen.bind(Difficulty.Mode.EASY))
 	panel.add_child(easy_button)
 
 	var medium_button := Button.new()
-	medium_button.position = Vector2(580, 295)
-	medium_button.size = Vector2(300, 56)
+	medium_button.position = Vector2(375, 295)
+	medium_button.size = Vector2(280, 56)
 	medium_button.text = "MÉDIO"
 	medium_button.pressed.connect(_on_difficulty_chosen.bind(Difficulty.Mode.MEDIUM))
 	panel.add_child(medium_button)
+
+	var hard_button := Button.new()
+	hard_button.position = Vector2(690, 295)
+	hard_button.size = Vector2(280, 56)
+	hard_button.text = "DIFÍCIL"
+	var red := Color(1.0, 0.15, 0.15)
+	for color_name in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		hard_button.add_theme_color_override(color_name, red)
+	hard_button.pressed.connect(_on_difficulty_chosen.bind(Difficulty.Mode.HARD))
+	panel.add_child(hard_button)
+
 	medium_button.grab_focus()
 
 func _on_difficulty_chosen(mode: int) -> void:

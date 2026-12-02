@@ -133,12 +133,40 @@ func _set_door(closed: bool) -> void:
 
 
 ## Trilha do boss sincronizada com o combate: entra quando a luta começa, sai (fade) quando o boss morre.
+## Toca direto daqui (sem depender do MusicManager): para a música normal e toca boss.mp3 em loop.
+const BOSS_MUSIC_PATH := "res://sounds/boss/boss.mp3"
+const BOSS_MUSIC_DB := -4.0
+
+var _boss_player: AudioStreamPlayer
+
+
 func _boss_music(start: bool) -> void:
 	var music := get_node_or_null("/root/MusicManager")
-	if music == null:
-		return
-	if start and music.has_method("play_boss_music"):
-		music.call("play_boss_music")
-	elif not start and music.has_method("stop_music"):
-		music.call("stop_music")
-
+	if start:
+		print("[BossArena] música do boss: ", BOSS_MUSIC_PATH)
+		if music != null and music.has_method("stop_music"):
+			music.call("stop_music") # música normal sai com fade
+		if _boss_player != null:
+			return
+		var stream: AudioStream = null
+		if ResourceLoader.exists(BOSS_MUSIC_PATH):
+			stream = load(BOSS_MUSIC_PATH) as AudioStream
+		if stream == null:
+			push_warning("BossArena: não consegui carregar %s." % BOSS_MUSIC_PATH)
+			return
+		if "loop" in stream:
+			stream.set("loop", true)
+		_boss_player = AudioStreamPlayer.new()
+		_boss_player.stream = stream
+		_boss_player.bus = "Music" if AudioServer.get_bus_index("Music") != -1 else "Master"
+		_boss_player.volume_db = BOSS_MUSIC_DB
+		add_child(_boss_player)
+		_boss_player.play()
+	else:
+		if _boss_player == null:
+			return
+		var player := _boss_player
+		_boss_player = null
+		var tween := create_tween()
+		tween.tween_property(player, "volume_db", -40.0, 0.8)
+		tween.tween_callback(player.queue_free)

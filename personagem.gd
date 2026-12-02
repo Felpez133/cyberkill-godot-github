@@ -78,6 +78,8 @@ var rainbow_time := 0.0
 ]
 
 func _ready() -> void:
+	if Difficulty.is_hard():
+		max_health = Difficulty.PLAYER_HEALTH_HARD # DIFÍCIL: só 1 vida
 	health = max_health
 	add_to_group("player")
 	update_health_display()
@@ -123,6 +125,8 @@ func _physics_process(delta: float) -> void:
 	# MOVIMENTAÇÃO DO DASH
 	if is_dashing:
 		dash_timer -= delta
+		if is_on_floor():
+			play_animation("run") # dash no chão (inclusive parado) usa o sprite de correr
 
 		velocity.x = dash_direction * dash_speed * speed_multiplier
 		velocity.y = 0
@@ -274,10 +278,14 @@ func end_scripted_control() -> void:
 func update_health_display() -> void:
 	for i in range(hearts.size()):
 		if is_instance_valid(hearts[i]):
+			hearts[i].visible = i < max_health # no DIFÍCIL só aparece 1 coração
 			hearts[i].play("full" if i < health else "empty")
 
 func shoot() -> void:
 	shot_timer = shot_cooldown
+	if GameSettings.cheat_rpg:
+		_sword_attack() # cheat rpg: espadada no lugar do tiro
+		return
 	var projectile = PROJECTILE_SCENE.instantiate()
 	projectile.direction = Vector2(facing, 0)
 	projectile.damage = damage_multiplier
@@ -286,6 +294,64 @@ func shoot() -> void:
 	# cuja raiz não fica em (0,0) (como o Tutorial) o tiro nascia deslocado e nunca acertava.
 	get_tree().current_scene.add_child(projectile)
 	projectile.global_position = sprite.global_position + Vector2(facing * 18.0, -2.0)
+
+# ---------------------------------------------------------------- ESPADADA (cheat rpg)
+const SWORD_REACH := 58.0
+const SWORD_HEIGHT := 56.0
+const SWORD_DAMAGE := 2.0 # multiplicador sobre o dano do tiro (o boss limita o dano por golpe)
+
+
+func _sword_attack() -> void:
+	_spawn_slash_visual()
+	var already: Dictionary = {}
+	_sword_hit(already)
+	await get_tree().create_timer(0.12).timeout
+	if is_inside_tree() and not dead:
+		_sword_hit(already) # segunda checagem pega inimigos que entraram no alcance durante o golpe
+
+
+func _sword_hit(already: Dictionary) -> void:
+	var half_width := body_shape.shape.get_rect().size.x * 0.5
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(SWORD_REACH, SWORD_HEIGHT)
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = shape
+	query.transform = Transform2D(0.0, body_shape.global_position + Vector2(facing * (half_width + SWORD_REACH * 0.5), 0.0))
+	query.collide_with_bodies = true
+	query.collide_with_areas = false
+	query.exclude = [get_rid()]
+	for result in get_world_2d().direct_space_state.intersect_shape(query, 16):
+		var body := result.get("collider") as Node
+		if body == null or already.has(body):
+			continue
+		if body.is_in_group("enemy") and body.has_method("take_damage"):
+			already[body] = true
+			body.take_damage(999999.0 if one_hit_kill else damage_multiplier * SWORD_DAMAGE)
+
+
+## Meia-lua que gira rapidamente na frente do jogador e some.
+func _spawn_slash_visual() -> void:
+	var points := PackedVector2Array()
+	var steps := 10
+	for i in range(steps + 1):
+		var a := lerpf(-1.1, 1.1, float(i) / steps)
+		points.append(Vector2(cos(a) * 40.0, sin(a) * 38.0))
+	for i in range(steps, -1, -1):
+		var a := lerpf(-1.1, 1.1, float(i) / steps)
+		points.append(Vector2(cos(a) * 26.0 - 12.0, sin(a) * 34.0))
+	var slash := Polygon2D.new()
+	slash.polygon = points
+	slash.color = Color(0.7, 0.95, 1.0, 0.9)
+	slash.z_index = 5
+	slash.position = to_local(body_shape.global_position) + Vector2(facing * 26.0, 0.0)
+	slash.scale.x = facing
+	slash.rotation = -0.8 * facing
+	add_child(slash)
+	var tween := slash.create_tween().set_parallel(true)
+	tween.tween_property(slash, "rotation", 0.8 * facing, 0.18)
+	tween.tween_property(slash, "modulate:a", 0.0, 0.18)
+	tween.chain().tween_callback(slash.queue_free)
+
 
 # ---------------------------------------------------------------- POWER-UPS
 ## Chamado pelos power-ups (PowerUps/*.tscn). effect = Dictionary com:
@@ -513,6 +579,7 @@ func die() -> void:
 	if dead:
 		return
 	dead = true
+	Sfx.play("death") # som de morte do jogador
 	velocity = Vector2.ZERO
 	if footsteps:
 		footsteps.stop()

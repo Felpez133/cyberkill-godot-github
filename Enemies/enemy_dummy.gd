@@ -49,6 +49,7 @@ func take_damage(_amount: float = 1.0) -> void:
 	_lockout = hit_lockout
 	hits_taken += 1
 	hit.emit(hits_taken)
+	Sfx.play("impact")
 	if hits_taken >= max_hits:
 		_die()
 	else:
