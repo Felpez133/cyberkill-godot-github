@@ -27,6 +27,7 @@ MusicManager="*res://music_manager.gd"
 InputHints="*res://systems/input_hints.gd"
 Narrator="*res://Narrator/narrator.gd"
 Dialogic="*uid://ds2q0uclmolvu"
+MCPRuntimeProbe="*uid://bsg12huaf1u5i"
 
 [dialogic]
 
@@ -49,7 +50,7 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/dialogic/plugin.cfg")
+enabled=PackedStringArray("res://addons/dialogic/plugin.cfg", "res://addons/godot_mcp/plugin.cfg")
 
 [gui]
 
