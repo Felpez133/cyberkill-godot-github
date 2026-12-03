@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://Enemies/enemy_dummy_tutorial.tscn" id="6_hlpnd"]
 [ext_resource type="PackedScene" path="res://Tutorial/tutorial_trigger.tscn" id="6_trigger"]
 [ext_resource type="Script" uid="uid://cn6om3r3swh2k" path="res://label-robot.gd" id="7_0cr88"]
+[ext_resource type="AudioStream" uid="uid://66ik26fmjl65" path="res://sounds/tutorial/tutorial.mp3" id="11_tvjhf"]
 [ext_resource type="Script" uid="uid://dqny1f0liiqgw" path="res://systems/fixed_background.gd" id="80_fixedbg"]
 [ext_resource type="Texture2D" uid="uid://cax6tpxljchrp" path="res://sprites/fundo beta/city 1/1.png" id="81_bgtex"]
 
@@ -565,3 +566,8 @@ position = Vector2(-798, -473)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=859928401]
 position = Vector2(1424.25, 26)
 shape = SubResource("RectangleShape2D_xvf33")
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=1596510957]
+stream = ExtResource("11_tvjhf")
+autoplay = true
+parameters/looping = false

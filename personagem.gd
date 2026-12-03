@@ -19,6 +19,8 @@ const PROJECTILE_SCENE := preload("res://projectile.tscn")
 var health: int = 5
 var is_attacking := false
 var invulnerability_time := 0.0
+## Segundos que o jogador fica piscando (sem poder levar outro dano) depois de tomar dano.
+@export var damage_invulnerability: float = 2.0
 var near_portal := false
 var facing := 1.0
 var shot_timer := 0.0
@@ -51,6 +53,7 @@ var scripted_control := false
 var scripted_direction := 0.0
 # Aparência original, guardada para os cheats de skin poderem voltar ao normal na hora.
 var _default_frames: SpriteFrames
+var _armed_frames: SpriteFrames
 var _default_scale := Vector2.ONE
 var _default_position := Vector2.ZERO
 var active_powerup := ""
@@ -86,11 +89,9 @@ func _ready() -> void:
 	_default_frames = sprite.sprite_frames
 	_default_scale = sprite.scale
 	_default_position = sprite.position
+	_armed_frames = _build_armed_frames()
 	GameSettings.cheats_changed.connect(_apply_cheat_skin)
 	_apply_cheat_skin()
-	if PlayerData.current_checkpoint != Vector2.ZERO and PlayerData.checkpoint_scene == get_tree().current_scene.scene_file_path:
-		global_position = PlayerData.current_checkpoint
-
 
 func _physics_process(delta: float) -> void:
 	if dead:
@@ -188,9 +189,11 @@ func _physics_process(delta: float) -> void:
 			velocity.x = direction * SPEED * speed_multiplier
 
 	# ANIMAÇÕES
+	_update_weapon_skin()
 	if not is_on_floor():
 		play_animation("jump")
-	elif direction != 0:
+	elif direction != 0 or is_dashing:
+		# Dash no chão (mesmo parado) usa o sprite de correr; quando o dash acaba volta para o idle.
 		play_animation("run")
 	else:
 		play_animation("idle")
@@ -251,7 +254,7 @@ func take_damage(amount: int) -> void:
 	if is_invincible() or invulnerability_time > 0.0 or health <= 0 or dead:
 		return
 	health = max(health - amount, 0)
-	invulnerability_time = 1.0
+	invulnerability_time = damage_invulnerability
 	update_health_display()
 	if health <= 0:
 		die()
@@ -479,6 +482,62 @@ func _update_powerup_label() -> void:
 		lines.append("%s   %.1fs" % [String(timed_effect.get("name", "POWER-UP")), maxf(powerup_time_left, 0.0)])
 	powerup_label.text = "\n".join(lines)
 	powerup_label.visible = not lines.is_empty()
+
+
+# ---------------------------------------------------------------- SPRITES COM ARMA
+## Ao pegar a arma (PlayerData.has_weapon) o Biker troca para os sprites "armed" (Idle/Run/Jump armed).
+## Os quadros são os mesmos do sprite normal (mesmas regiões); só a imagem muda. As skins de cheat
+## (cavaleiro/rato) têm prioridade: enquanto uma delas está ativa, esta troca não acontece.
+const BIKER_DIR := "res://sprites/personagens beta/1 Biker/"
+const ARMED_SHEETS := {
+	"idle": "Idle armed.png",
+	"run": "Run armed.png",
+	"jump": "Jump armed.png",
+}
+
+
+func _build_armed_frames() -> SpriteFrames:
+	if _default_frames == null:
+		return null
+	var frames := SpriteFrames.new()
+	if frames.has_animation(&"default"):
+		frames.remove_animation(&"default")
+	for anim_name in _default_frames.get_animation_names():
+		frames.add_animation(anim_name)
+		frames.set_animation_speed(anim_name, _default_frames.get_animation_speed(anim_name))
+		frames.set_animation_loop(anim_name, _default_frames.get_animation_loop(anim_name))
+		var armed_sheet: Texture2D = null
+		if ARMED_SHEETS.has(String(anim_name)):
+			var path: String = BIKER_DIR + String(ARMED_SHEETS[String(anim_name)])
+			if ResourceLoader.exists(path):
+				armed_sheet = load(path) as Texture2D
+		for i in _default_frames.get_frame_count(anim_name):
+			var texture: Texture2D = _default_frames.get_frame_texture(anim_name, i)
+			var duration := _default_frames.get_frame_duration(anim_name, i)
+			if armed_sheet != null and texture is AtlasTexture:
+				var atlas := AtlasTexture.new()
+				atlas.atlas = armed_sheet
+				atlas.region = (texture as AtlasTexture).region
+				texture = atlas
+			frames.add_frame(anim_name, texture, duration)
+	return frames
+
+
+func _update_weapon_skin() -> void:
+	if _armed_frames == null:
+		return
+	var current := sprite.sprite_frames
+	if current != _default_frames and current != _armed_frames:
+		return # skin de cheat (cavaleiro/rato) ativa
+	var wanted := _armed_frames if PlayerData.has_weapon else _default_frames
+	if current == wanted:
+		return
+	var anim := sprite.animation
+	var frame := sprite.frame
+	var progress := sprite.frame_progress
+	sprite.sprite_frames = wanted
+	sprite.play(anim)
+	sprite.set_frame_and_progress(frame, progress)
 
 
 # ---------------------------------------------------------------- CHEATS DE SKIN

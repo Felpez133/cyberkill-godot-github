@@ -21,6 +21,7 @@ var spike_lock := false
 
 func _ready() -> void:
 	PlayerData.new_game()
+	GameTimer.start() # o relógio de 3 minutos começa ao entrar no tutorial
 	_connect_triggers()
 	_connect_spikes()
 	_setup_command_panel()
@@ -101,7 +102,7 @@ func _on_trigger_entered(body: Node2D, stage: int) -> void:
 		5:
 			if command_panel != null:
 				command_panel.call("add_command", "dash")
-			_show_dialogue(["Esse buraco é largo demais para um pulo comum.\n\nPule e, no ar, aperte {dash} para dar um DASH: um impulso rápido para a frente na direção em que você olha.\n\nVocê tem até 2 dashes antes de tocar o chão de novo (eles recarregam ao pisar). Cair nos espinhos te leva de volta ao começo."])
+			_show_dialogue(["Esse buraco é largo demais para um pulo comum.\n\nPule e, no ar, aperte {dash} para dar um DASH: um impulso rápido para a frente na direção em que você olha."])
 		4:
 			_show_dialogue(["Agora que você tem uma arma, use {attack} para disparar.\n\nBoa! O treinamento terminou. Siga para a cidade quando estiver pronto."], true)
 
@@ -198,4 +199,3 @@ func _on_difficulty_chosen(mode: int) -> void:
 	Difficulty.set_mode(mode)
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://node_2d.tscn")
-

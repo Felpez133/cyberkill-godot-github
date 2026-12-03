@@ -3,7 +3,8 @@ extends "res://PowerUps/powerup_pickup.gd"
 ## Sorteia uma habilidade e avisa qual foi. Cada habilidade tem o seu ponto fraco/forte.
 ## Para mudar números ou criar habilidades novas, edite a lista ABILITIES abaixo.
 ## Chaves aceitas: name, desc, speed (multiplicador), jump (multiplicador), damage (multiplicador),
-## one_hit_kill (true/false).
+## one_hit_kill (true/false), weight (peso no sorteio; padrão 1).
+## CHANCES: o TIRO HITKILL tem peso 10 e as outras 3 habilidades têm peso 30 cada (total 100): hitkill = 10%.
 
 const ABILITIES: Array[Dictionary] = [
 	{
@@ -11,9 +12,11 @@ const ABILITIES: Array[Dictionary] = [
 		"name": "TIRO HITKILL",
 		"desc": "Cada tiro seu mata qualquer inimigo na hora.",
 		"one_hit_kill": true,
+		"weight": 10,
 	},
 	{
 		"id": "fast",
+		"weight": 30,
 		"name": "VELOCIDADE +",
 		"desc": "Você corre muito mais rápido, mas seus tiros causam metade do dano.",
 		"speed": 1.6,
@@ -21,6 +24,7 @@ const ABILITIES: Array[Dictionary] = [
 	},
 	{
 		"id": "strong",
+		"weight": 30,
 		"name": "DANO +",
 		"desc": "Seus tiros causam o dobro de dano, mas você anda mais devagar.",
 		"damage": 2.0,
@@ -28,11 +32,25 @@ const ABILITIES: Array[Dictionary] = [
 	},
 	{
 		"id": "superjump",
+		"weight": 30,
 		"name": "SUPER PULO",
 		"desc": "Você pula muito mais alto.",
 		"jump": 1.7,
 	},
 ]
+
+
+## Sorteio com pesos (campo "weight" de cada habilidade).
+func _pick_ability() -> Dictionary:
+	var total := 0.0
+	for ability in ABILITIES:
+		total += float(ability.get("weight", 1))
+	var roll := randf() * total
+	for ability in ABILITIES:
+		roll -= float(ability.get("weight", 1))
+		if roll < 0.0:
+			return ability
+	return ABILITIES[ABILITIES.size() - 1]
 
 
 func _run() -> void:
@@ -52,7 +70,7 @@ func _run() -> void:
 		return
 
 	# Roleta: passa pelos nomes e para na habilidade sorteada.
-	var chosen: Dictionary = ABILITIES[randi() % ABILITIES.size()]
+	var chosen: Dictionary = _pick_ability()
 	dialog.open("SORTEANDO...", "", "", "")
 	var steps := 16
 	for i in range(steps):

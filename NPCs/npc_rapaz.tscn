@@ -42,6 +42,7 @@ animations = [{
 
 [node name="NPC_Rapaz" type="Node2D" unique_id=11643433]
 script = ExtResource("1_npc")
+bubble_lines = PackedStringArray("Perdi meu emprego pra uma IA. Ela nem sabe meu nome.", "Dizem que a IA cuida da gente. Eu só me sinto vigiado.", "Todo dia igual: acordar, obedecer, repetir.", "Vai enfrentar as máquinas? Boa sorte. Vai precisar.")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=767598458]
 position = Vector2(0, -24)

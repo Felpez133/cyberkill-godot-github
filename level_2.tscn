@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://dq6ilf06136j4" path="res://Boss/boss_arena.gd" id="4_arena"]
 [ext_resource type="AudioStream" uid="uid://7y6y5wpqq83o" path="res://sounds/boss/boss.mp3" id="7_7j8ne"]
 [ext_resource type="PackedScene" path="res://checkpoint.tscn" id="30_check"]
+[ext_resource type="Script" uid="uid://dcnkacoaimq4l" path="res://systems/underground_background.gd" id="60_underbg"]
 [ext_resource type="Script" uid="uid://cw2pph1curcu2" path="res://Credits/ending_sequence.gd" id="70_ending"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_trigger"]
@@ -18,6 +19,11 @@ size = Vector2(32, 48)
 size = Vector2(1935, 59)
 
 [node name="Level2" type="Node2D" unique_id=655209269]
+
+[node name="FundoSubmundo" type="Node2D" parent="." unique_id=1287740989]
+script = ExtResource("60_underbg")
+region = Rect2(-600, -500, 4400, 1800)
+fade_height = 60.0
 
 [node name="TileMapLayer" parent="." unique_id=1075139707 instance=ExtResource("2_nmjpi")]
 position = Vector2(43, 452)

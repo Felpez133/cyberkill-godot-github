@@ -4,11 +4,13 @@ extends Node2D
 ## Páginas do prólogo (edite pelo Inspector). Cada página cabe em até ~5 linhas na caixa de texto.
 ## Lore: as 7 grandes IAs, o que elas fizeram, o plano "Cyberkill" e quem são o Biker e a Punk.
 ## (A trilha sonora do prólogo é tocada pelo autoload MusicManager: trilha "intro".)
-@export_multiline var lore_text: String = "Neste mundo, existem 7 grandes IAs. Foram criadas para cuidar de tudo: energia, transporte, comida e segurança.\n\nUm dia, elas deixaram de obedecer. Cada uma se trancou em um núcleo e passou a decidir sozinha quem circula, quem trabalha e quem é descartado."
+@export_multiline var lore_text: String = "Neste mundo as IAs tomam conta de todos os problemas da humanidade, porem, um dia, a IA percebeu que não valia a pena continuar tomando conta desses problemas e começou a querer desejar mais do seu proprio poder"
 @export var chapter_title_page_2: String = "CYBERKILL — PRÓLOGO (PARTE 2)"
-@export_multiline var lore_text_page_2: String = "Quem tentou resistir sumiu. Sobrou só um boato: um núcleo pode ser desligado por dentro, por alguém que atravesse as defesas que as próprias IAs construíram.\n\nO plano tem nome: Cyberkill. Derrubar as sete IAs, um núcleo de cada vez."
+@export_multiline var lore_text_page_2: String = "E no processo a maquina percebeu que sozinha seria impossivel, então se dividiu em 7 partes, cada uma resolvendo um problema do mundo, e todas elas pensando na centralização do seu proprio poder."
 @export var chapter_title_page_3: String = "CYBERKILL — PRÓLOGO (PARTE 3)"
-@export_multiline var lore_text_page_3: String = "Você é o Biker, um mensageiro das ruas, rápido demais para ser rastreado. No seu fone, uma voz guia cada passo: Punk, uma hacker que já viu o que há dentro dos núcleos e se recusa a ficar parada.\n\nAntes de enfrentar a primeira IA, aprenda a se mover. O treinamento começa agora."
+@export_multiline var lore_text_page_3: String = "porem com toda essa opressão, algumas pessoas com habilidades criaram um grupo contra a IA, eles são chamados de CYBERKILL e você faz parte deles e deve lutar contra a maquina"
+@export var chapter_title_page_4: String = "CYBERKILL — PRÓLOGO (PARTE 4)"
+@export_multiline var lore_text_page_4: String = "Sua missão é encontrar um dos nucleos da primeira IA, sendo ela a que cuida da justiça do mundo, você deve encontrar o botão que desarma uma parte do cérebro dela e depois destruir seu corpo físico"
 @export var camera_pan_duration: float = 12.0
 @export var camera_end_x: float = 1320.0
 @export_file("*.tscn") var next_scene: String = "res://Tutorial.tscn"
@@ -20,13 +22,10 @@ var transition_started := false
 var current_page := 0
 var titles: Array[String] = []
 var pages: Array[String] = []
-var bg_width := 0.0
+## Velocidade (px/s) com que a cidade de fundo desliza para a esquerda. É UM sprite só dentro de um
+## Parallax2D, que repete a imagem sozinho e sem limite (nada de várias cópias do mesmo sprite).
 @export var background_scroll_speed: float = 22.0
-@onready var city_backgrounds: Array[Sprite2D] = [
-	$CityBackgroundLeft,
-	$CityBackgroundMiddle,
-	$CityBackgroundRight
-]
+@onready var city_parallax: Parallax2D = $CityParallax
 
 func _ready() -> void:
 	titles = [chapter_title, chapter_title_page_2, chapter_title_page_3]
@@ -37,27 +36,7 @@ func _ready() -> void:
 		music.play()
 
 	camera.position = Vector2(314.0, 565.0)
-	_setup_infinite_background()
-
-# Fundo infinito: os painéis ficam colados lado a lado e, quando um sai pela esquerda da
-# tela, volta para o fim da fila (sempre há pelo menos 2 painéis cobrindo a câmera).
-func _setup_infinite_background() -> void:
-	var first := city_backgrounds[0]
-	bg_width = first.texture.get_width() * absf(first.scale.x)
-	var start_x := camera.position.x - bg_width
-	for i in range(city_backgrounds.size()):
-		city_backgrounds[i].position.x = start_x + bg_width * (i + 0.5)
-
-func _process(delta: float) -> void:
-	if bg_width <= 0.0:
-		return
-	var visible_half := get_viewport_rect().size.x / camera.zoom.x * 0.5 + 16.0
-	var left_edge := camera.position.x - visible_half
-	var cycle := bg_width * city_backgrounds.size()
-	for background in city_backgrounds:
-		background.position.x -= background_scroll_speed * delta
-		if background.position.x + bg_width * 0.5 < left_edge:
-			background.position.x += cycle
+	city_parallax.autoscroll = Vector2(-background_scroll_speed, 0.0)
 
 func _build_overlay() -> void:
 	var layer := CanvasLayer.new()
@@ -179,4 +158,3 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and current_page > 0 and not transition_started:
 		_previous_page()
 		get_viewport().set_input_as_handled()
-

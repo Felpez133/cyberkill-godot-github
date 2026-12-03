@@ -42,6 +42,7 @@ animations = [{
 
 [node name="NPC_Garota" type="Node2D"]
 script = ExtResource("1_npc")
+bubble_lines = PackedStringArray("Antes eu escolhia meu trabalho. Agora a IA escolhe por mim.", "Minha vida virou um número na lista de alguém.", "Reclamei com o sistema. Ele respondeu com um sorriso falso.", "Aqui ninguém mais sonha. Pra quê, se a máquina já decidiu?")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 position = Vector2(0, -24)

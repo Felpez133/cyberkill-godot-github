@@ -42,6 +42,7 @@ animations = [{
 
 [node name="NPC_Guitarrista" type="Node2D"]
 script = ExtResource("1_npc")
+bubble_lines = PackedStringArray("Parei de tocar. Disseram que minha música não era eficiente.", "A IA compõe mais rápido, mas ninguém sente nada ouvindo.", "Antes a rua tinha som. Hoje só tem câmera.", "Até pra tocar na rua eu preciso de permissão.")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 position = Vector2(0, -24)

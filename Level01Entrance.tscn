@@ -11,7 +11,6 @@
 [ext_resource type="PackedScene" uid="uid://qjdv7op0tsba" path="res://Enemies/enemy_cyborg.tscn" id="6_cyborg"]
 [ext_resource type="Texture2D" uid="uid://mnbl5ccoyymg" path="res://sprites/fundo beta/city 4/3.png" id="6_it8wg"]
 [ext_resource type="PackedScene" uid="uid://bu2x654f207ol" path="res://Enemies/enemy_tank.tscn" id="7_tank"]
-[ext_resource type="PackedScene" path="res://Rat/rat.tscn" id="8_qk43d"]
 [ext_resource type="PackedScene" uid="uid://7p64i08v52he" path="res://button.tscn" id="9_button"]
 [ext_resource type="PackedScene" uid="uid://8xe04kkb4gvf" path="res://Doors/one_way_door.tscn" id="10_door"]
 [ext_resource type="PackedScene" path="res://Narrator/narrator_trigger.tscn" id="11_narrator"]
@@ -25,6 +24,7 @@
 [ext_resource type="PackedScene" uid="uid://dxtm5r13fdvcv" path="res://powerup_vida.tscn" id="23_682fh"]
 [ext_resource type="PackedScene" path="res://Enemies/enemy_verity.tscn" id="24_verity"]
 [ext_resource type="PackedScene" path="res://checkpoint.tscn" id="30_check"]
+[ext_resource type="AudioStream" uid="uid://befkq4nftl1qm" path="res://sounds/BackgroundMusic/Endless Cyber Runner.mp3" id="30_m4on5"]
 [ext_resource type="PackedScene" path="res://systems/guide_arrow.tscn" id="31_arrow"]
 [ext_resource type="PackedScene" path="res://Narrator/difficulty_narrator_trigger.tscn" id="32_dnt"]
 [ext_resource type="Script" uid="uid://dcnkacoaimq4l" path="res://systems/underground_background.gd" id="60_underbg"]
@@ -163,7 +163,7 @@ script = ExtResource("60_underbg")
 position = Vector2(504, 519)
 
 [node name="EnemyCyborg" parent="." unique_id=1503554759 instance=ExtResource("6_cyborg")]
-position = Vector2(777, 1276)
+position = Vector2(628, 1278)
 
 [node name="EnemyTank" parent="." unique_id=1684376685 instance=ExtResource("7_tank")]
 position = Vector2(897, 1275)
@@ -171,20 +171,11 @@ position = Vector2(897, 1275)
 [node name="WallJumpCrate" parent="." unique_id=1236858170 instance=ExtResource("5_wall_jump_crate")]
 position = Vector2(453, 4188)
 
-[node name="Rat" parent="." unique_id=782071777 instance=ExtResource("8_qk43d")]
-position = Vector2(989, 1272)
-
 [node name="NarradoraInicio" parent="." unique_id=1439175515 instance=ExtResource("11_narrator")]
 position = Vector2(330, 560)
 lines = PackedStringArray("Muito bem, Biker. Esta é a Fase 1. Daqui para frente o caminho é fechado por portas e botões.", "Fique de olho nos avisos na tela: sempre que aparecer {interact}, é porque dá para interagir com alguma coisa.", "Dizem que existe uma passagem secreta por aqui... Procure um botão e aperte {interact} para destravar.")
 narration_id = "fase1_inicio"
 size = Vector2(500, 400)
-
-[node name="NarradoraPorta" parent="." unique_id=440279090 instance=ExtResource("11_narrator")]
-position = Vector2(1090, 580)
-lines = PackedStringArray("Aquela porta só abre de um lado: o lado de cá. Chegue perto e aperte {interact}.", "Se tentar abrir pelo outro lado, ela continua trancada.")
-narration_id = "fase1_porta"
-size = Vector2(220, 300)
 
 [node name="PortaMaoUnica" parent="." unique_id=1626925091 instance=ExtResource("10_door")]
 position = Vector2(-1496, 669)
@@ -206,10 +197,6 @@ unlock_world_index = 1
 [node name="Cyborg_1" parent="Inimigos" unique_id=644856169 instance=ExtResource("6_cyborg")]
 position = Vector2(-546, 1152)
 
-[node name="Cyborg_2" parent="Inimigos" unique_id=2055515290 instance=ExtResource("6_cyborg")]
-position = Vector2(-1144, 1264)
-patrol_distance = 56.0
-
 [node name="BB9_2" parent="Inimigos" unique_id=1827948896 instance=ExtResource("3_2a8em")]
 position = Vector2(-2616, 1524)
 patrol_distance = 160.0
@@ -220,10 +207,6 @@ position = Vector2(-3576, 1744)
 [node name="Tanque_1" parent="Inimigos" unique_id=928827729 instance=ExtResource("7_tank")]
 position = Vector2(-1656, 1888)
 patrol_distance = 160.0
-
-[node name="BB9_3" parent="Inimigos" unique_id=1338755112 instance=ExtResource("3_2a8em")]
-position = Vector2(-408, 1892)
-patrol_distance = 56.0
 
 [node name="Cyborg_4" parent="Inimigos" unique_id=1653103855 instance=ExtResource("6_cyborg")]
 position = Vector2(-3016, 2480)
@@ -318,13 +301,13 @@ position = Vector2(1043, 2971)
 [node name="PowerUps" type="Node2D" parent="." unique_id=1412163430]
 
 [node name="PowerUpVida" parent="PowerUps" unique_id=1120028887 instance=ExtResource("23_682fh")]
-position = Vector2(852, 891)
+position = Vector2(1062, 1627)
 
 [node name="PowerUpInfiLife2" parent="PowerUps" unique_id=837813677 instance=ExtResource("21_infi")]
 position = Vector2(-300, 628)
 
 [node name="PowerUpRandon" parent="PowerUps" unique_id=1314142425 instance=ExtResource("22_randon")]
-position = Vector2(531, 1599)
+position = Vector2(539, 1616)
 
 [node name="PowerUpVida2" parent="PowerUps" unique_id=387041361 instance=ExtResource("23_682fh")]
 position = Vector2(-789, 1132)
@@ -333,7 +316,7 @@ position = Vector2(-789, 1132)
 position = Vector2(-1445, 1868)
 
 [node name="PowerUpVida4" parent="PowerUps" unique_id=1319843264 instance=ExtResource("23_682fh")]
-position = Vector2(-1073, 3091)
+position = Vector2(-1168, 4203)
 
 [node name="PowerUpVida5" parent="PowerUps" unique_id=476962723 instance=ExtResource("23_682fh")]
 position = Vector2(-3636, 2623)
@@ -362,7 +345,7 @@ position = Vector2(-1781, 1888)
 checkpoint_id = "checkpoint_2"
 
 [node name="Checkpoint_3" parent="." unique_id=1743262336 instance=ExtResource("30_check")]
-position = Vector2(1421, 3005)
+position = Vector2(1421, 3009)
 checkpoint_id = "checkpoint_3"
 
 [node name="Checkpoint_4" parent="." unique_id=1370138317 instance=ExtResource("30_check")]
@@ -396,7 +379,7 @@ narration_id = "dif_f1_checkpoint"
 size = Vector2(300, 200)
 
 [node name="DicaVidaF1" parent="." unique_id=1357951145 instance=ExtResource("32_dnt")]
-position = Vector2(906, 610)
+position = Vector2(1060, 1631)
 lines_easy = PackedStringArray("Item de vida: encoste nele para recuperar um coração. Se a vida estiver cheia, ele espera por você.")
 lines_medium = PackedStringArray("Item de vida: recupera um coração.")
 narration_id = "dif_f1_vida"
@@ -430,3 +413,44 @@ position = Vector2(-134, 830)
 button = NodePath("../BotaoPassagemSecreta")
 size = Vector2(420, 420)
 
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=1450811232]
+stream = ExtResource("30_m4on5")
+autoplay = true
+max_distance = 4096.0
+parameters/looping = false
+
+[node name="AudioStreamPlayer2D2" type="AudioStreamPlayer2D" parent="." unique_id=1520562239]
+position = Vector2(-9, 1562)
+stream = ExtResource("30_m4on5")
+autoplay = true
+max_distance = 4096.0
+parameters/looping = false
+
+[node name="AudioStreamPlayer2D3" type="AudioStreamPlayer2D" parent="." unique_id=1566207071]
+position = Vector2(-2704, 1455)
+stream = ExtResource("30_m4on5")
+autoplay = true
+max_distance = 4096.0
+parameters/looping = false
+
+[node name="AudioStreamPlayer2D4" type="AudioStreamPlayer2D" parent="." unique_id=2091305588]
+position = Vector2(-2614, 2673)
+stream = ExtResource("30_m4on5")
+autoplay = true
+max_distance = 4096.0
+parameters/looping = false
+
+[node name="AudioStreamPlayer2D5" type="AudioStreamPlayer2D" parent="." unique_id=1826233261]
+position = Vector2(-760, 4043)
+stream = ExtResource("30_m4on5")
+autoplay = true
+max_distance = 4096.0
+parameters/looping = false
+
+[node name="AudioStreamPlayer2D6" type="AudioStreamPlayer2D" parent="." unique_id=874109565]
+position = Vector2(306, 2816)
+stream = ExtResource("30_m4on5")
+volume_db = -4.364
+autoplay = true
+max_distance = 4096.0
+parameters/looping = false

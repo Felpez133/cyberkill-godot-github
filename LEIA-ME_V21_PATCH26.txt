@@ -1,0 +1,37 @@
+PATCH 26 — SÓ ATUALIZAÇÕES (copie por cima do projeto; mesma estrutura de pastas)
+*** Nada foi executado no Godot (não há Godot neste ambiente). Abra o projeto e teste cada item. ***
+
+1) SPRITES COM ARMA (personagem.gd)
+   Ao pegar a arma o Biker troca para Idle/Run/Jump "armed" (mesmos quadros, só muda a imagem).
+   Skins de cheat (cavaleiro/rato) têm prioridade.
+
+2) RELÓGIO DE 3 MINUTOS (systems/game_timer.gd, autoload GameTimer em project.godot)
+   - Começa ao entrar no tutorial (tutorial.gd). Fica no canto superior direito; laranja com 30 s, vermelho piscando com 10 s.
+   - Não conta com o jogo pausado (falas da Punk e menu de pausa).
+   - Zerou: tela "ACABOU O TEMPO!" com botão VOLTAR AO MENU.
+   - Boss da fase 2 morreu: o relógio para (Credits/ending_sequence.gd) e entram os créditos.
+   - Voltou para o menu (Menu.tscn / MainMenu.tscn): relógio zerado; recomeça no próximo tutorial.
+   - Duração: constante DURATION em game_timer.gd.
+
+3) CRÉDITOS (Credits/ending_sequence.gd)
+   Não consegui descobrir por leitura do código por que não apareciam. Reforcei: a sequência agora também começa 6 s
+   depois da morte do boss mesmo que o aviso "boss_derrotado" não chegue, e escreve no Output linhas "[Ending] ...".
+   Se ainda não aparecer, me mande o que o Output mostrou.
+
+4) FUNDO DA FASE 2 (level_2.tscn): céu fixo + nuvens + parallax + cidade, como na fase 1 (nós FundoCeu, FundoNuvem,
+   FundoParallax, FundoCidade). Posições verticais estimadas: ajuste no editor se precisar.
+
+5) PRÓLOGO (IntroCinematic.tscn + intro_cinematic.gd): os 3 sprites reciclados viraram UM Parallax2D com UM sprite que
+   repete sozinho (autoscroll). Velocidade: Background Scroll Speed no Inspector.
+
+6) DASH PARADO NO CHÃO (personagem.gd): usa a animação "run" durante o dash e volta ao idle no fim.
+   (Antes o "run" era sobrescrito pelo "idle" no mesmo quadro.)
+
+7) MINIMAPA (UI/minimap.gd) — só no modo FÁCIL, canto superior direito, abaixo do relógio.
+   Terreno com colisão, jogador (azul), inimigos (vermelho) e boss (laranja).
+   REMOVER: apague as 3 linhas do bloco "MINIMAPA" no _ready() do personagem.gd.
+
+8) NPCs (NPCs/npc.gd + npc_garota/guitarrista/rapaz.tscn)
+   - 4 falas negativas sobre viver com as IAs em cada NPC (lista "Bubble Lines"; troca a cada aproximação e a cada 5 s).
+   - O balão só aparece com o jogador a menos de 140 px (Show Distance). "Bubble Visible" marcado = sempre visível.
+   - Só a Garota está colocada no mapa (node_2d.tscn); Guitarrista e Rapaz existem como cena, mas não estão em nenhum mapa.

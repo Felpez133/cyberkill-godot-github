@@ -12,6 +12,9 @@ extends Node
 ##   levelup  -> todas as fases ficam desbloqueadas (PlayerData.unlock_all_worlds), mesmo ao
 ##               começar um jogo novo. Não é desligado ao digitar de novo.
 ##   infi     -> o jogador fica invencível (digite de novo para desligar)
+##   4min     -> o relógio da partida passa a ter 4 minutos (digite de novo para voltar aos 3)
+##   5min     -> o relógio da partida passa a ter 5 minutos (digite de novo para voltar aos 3)
+## 4min e 5min não ficam ligados juntos. Valem a partir do próximo tutorial (o relógio é zerado no menu).
 ## cannibal e rpg não ficam ligados juntos: ligar um desliga o outro.
 
 signal settings_changed
@@ -28,6 +31,8 @@ var cheat_rat := false
 var cheat_rpg := false
 var cheat_levelup := false
 var cheat_god := false
+## 0 = relógio padrão (3 min); 4 ou 5 = minutos do relógio da partida (cheats 4min / 5min).
+var cheat_time_minutes := 0
 
 
 func _ready() -> void:
@@ -97,6 +102,12 @@ func apply_cheat(text: String) -> String:
 		"infi":
 			cheat_god = not cheat_god
 			message = "Cheat ativado: invencível." if cheat_god else "Cheat desativado: invencível."
+		"4min":
+			cheat_time_minutes = 0 if cheat_time_minutes == 4 else 4
+			message = "Cheat ativado: relógio de 4 minutos." if cheat_time_minutes == 4 else "Cheat desativado: relógio volta a 3 minutos."
+		"5min":
+			cheat_time_minutes = 0 if cheat_time_minutes == 5 else 5
+			message = "Cheat ativado: relógio de 5 minutos." if cheat_time_minutes == 5 else "Cheat desativado: relógio volta a 3 minutos."
 		_:
 			return "Código inválido."
 	cheats_changed.emit()
@@ -113,6 +124,8 @@ func active_cheats_text() -> String:
 		list.append("levelup")
 	if cheat_god:
 		list.append("infi")
+	if cheat_time_minutes > 0:
+		list.append("%dmin" % cheat_time_minutes)
 	return "Cheats ativos: " + (", ".join(list) if not list.is_empty() else "nenhum")
 
 

@@ -1,0 +1,18 @@
+PATCH 27 — SÓ AS ATUALIZAÇÕES DESTA RODADA (vai por cima do patch 26)
+*** Nada foi executado no Godot. Teste cada item. ***
+
+1) TIRO HITKILL COM 10% (PowerUps/powerup_randon.gd)
+   O sorteio agora usa pesos: hitkill = 10, as outras 3 habilidades = 30 cada (total 100). Para mudar, edite "weight".
+
+2) CHEATS DO RELÓGIO (game_settings.gd + systems/game_timer.gd)
+   "4min" -> relógio de 4 minutos; "5min" -> relógio de 5 minutos. Digitar de novo volta aos 3 minutos.
+   Não ficam ligados juntos. Valem a partir do próximo tutorial (o relógio é zerado ao voltar ao menu).
+   Aparecem em "Cheats ativos". A tela de fim de tempo não cita mais "3 minutos".
+
+3) FUNDO DO BOSS = SUBMUNDO (level_2.tscn)
+   Troquei o céu/nuvens/cidade que eu tinha colocado pelo FundoSubmundo (tijolos apagados), o mesmo das outras fases.
+   A região cobre x -600..3800 e y -500..1300; se a arena ficar fora disso, ajuste "Region" no nó FundoSubmundo.
+
+4) PISCAR MAIS TEMPO AO TOMAR DANO (personagem.gd)
+   Era 1 s, agora 2 s (propriedade "Damage Invulnerability" no Inspector do Player). É o mesmo tempo sem poder
+   levar outro dano, então vale para todos os danos (inimigos, boss, espinhos).

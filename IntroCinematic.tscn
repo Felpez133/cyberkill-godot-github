@@ -3,22 +3,18 @@
 [ext_resource type="Script" uid="uid://dsb5tkarcmfbh" path="res://intro_cinematic.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://d26hysyq3aheh" path="res://sprites/fundo beta/city 1/11.png" id="2_city"]
 [ext_resource type="Texture2D" uid="uid://cax6tpxljchrp" path="res://sprites/fundo beta/city 1/1.png" id="3_ground"]
+[ext_resource type="AudioStream" uid="uid://befkq4nftl1qm" path="res://sounds/BackgroundMusic/Endless Cyber Runner.mp3" id="4_rthl1"]
 
 [node name="IntroCinematic" type="Node2D" unique_id=54321414]
 script = ExtResource("1_script")
 
-[node name="CityBackgroundLeft" type="Sprite2D" parent="." unique_id=59891948]
+[node name="CityParallax" type="Parallax2D" parent="." unique_id=1293271860]
+repeat_size = Vector2(668, 0)
+autoscroll = Vector2(-22, 0)
+repeat_times = 3
+
+[node name="City" type="Sprite2D" parent="CityParallax" unique_id=170006241]
 position = Vector2(320, 514)
-scale = Vector2(0.28993055, 0.2962963)
-texture = ExtResource("2_city")
-
-[node name="CityBackgroundMiddle" type="Sprite2D" parent="." unique_id=745207633]
-position = Vector2(987, 514)
-scale = Vector2(0.28993055, 0.2962963)
-texture = ExtResource("2_city")
-
-[node name="CityBackgroundRight" type="Sprite2D" parent="." unique_id=904539981]
-position = Vector2(1646, 514)
 scale = Vector2(0.28993055, 0.2962963)
 texture = ExtResource("2_city")
 
@@ -34,4 +30,6 @@ position_smoothing_enabled = true
 position_smoothing_speed = 2.5
 
 [node name="Music" type="AudioStreamPlayer" parent="." unique_id=968315218]
+stream = ExtResource("4_rthl1")
 volume_db = -10.0
+autoplay = true

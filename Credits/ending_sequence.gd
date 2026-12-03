@@ -24,6 +24,8 @@ signal sequence_finished
 ## Distância (px) do centro em que ele considera que chegou.
 @export var arrive_tolerance: float = 6.0
 @export_file("*.tscn") var menu_scene: String = "res://Menu.tscn"
+## Plano B: segundos depois da morte do boss em que os créditos começam mesmo sem o aviso final.
+const FALLBACK_START_DELAY := 6.0
 
 var started := false
 var player: Node2D
@@ -46,11 +48,19 @@ func _ready() -> void:
 	boss.connect("boss_derrotado", _on_boss_defeated)
 
 
-## O boss começou a morrer: o jogador já não recebe comandos nem leva dano durante a animação.
+## O boss começou a morrer: o relógio da partida PARA, o jogador já não recebe comandos nem leva dano
+## durante a animação e, por garantia, a sequência dos créditos é agendada mesmo que o aviso final
+## do boss ("boss_derrotado") não chegue (o primeiro que acontecer inicia; só roda uma vez).
 func _on_boss_dying() -> void:
+	print("[Ending] boss morreu: relógio parado, créditos a caminho")
+	GameTimer.stop()
 	player = get_tree().get_first_node_in_group("player") as Node2D
 	if player != null and player.has_method("begin_scripted_control"):
 		player.call("begin_scripted_control")
+	await get_tree().create_timer(FALLBACK_START_DELAY).timeout
+	if not started:
+		push_warning("EndingSequence: 'boss_derrotado' não chegou; iniciando os créditos pelo plano B.")
+		_on_boss_defeated()
 
 
 ## A animação de morte acabou: começa a sequência (uma única vez).
@@ -58,6 +68,7 @@ func _on_boss_defeated() -> void:
 	if started:
 		return
 	started = true
+	print("[Ending] iniciando a sequência de créditos")
 	if player == null:
 		player = get_tree().get_first_node_in_group("player") as Node2D
 	sequence_started.emit()
@@ -230,4 +241,5 @@ func _show_thanks() -> void:
 
 func _return_to_menu() -> void:
 	menu_button.disabled = true
-	get_tree().change_scene_to_file(menu_scene)
+	GameTimer.reset()
+	SceneTransition.change_scene(menu_scene)
