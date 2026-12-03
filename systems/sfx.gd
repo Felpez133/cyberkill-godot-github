@@ -6,18 +6,20 @@ extends RefCounted
 ##
 ##  impact       -> qualquer inimigo (inclusive o boss) levando dano (inimigos não têm som de morte)
 ##  death        -> o JOGADOR morrendo
-##  boss_death   -> boss morrendo (junto com "error")
-##  error        -> primeira fala da Punk no node_2d e no tutorial; boss morrendo
+##  boss_death   -> boss morrendo
+##  error        -> SÓ quando o boss entra na fase 2 (começo do enrage)
 ##  notification -> toca junto com cada fala da Punk
 ##  jump         -> pulo do boss
+##  player_jump  -> pulo do jogador (espaço / X no controle) e wall jump
 
 const SOUNDS := {
-	"impact": {"path": "res://sounds/hit/impact.wav", "db": -4.0},
+	"impact": {"path": "res://sounds/hit/impact.wav", "db": -9.0},
 	"death": {"path": "res://sounds/death/death sound.wav", "db": -2.0},
 	"boss_death": {"path": "res://sounds/boss/boss destrosed.mp3", "db": 0.0},
 	"error": {"path": "res://sounds/error sound/error sound.mp3", "db": -4.0},
 	"notification": {"path": "res://sounds/cell phone/sound notific.mp3", "db": -3.0},
 	"jump": {"path": "res://sounds/jump/jump sound.ogg", "db": -3.0},
+	"player_jump": {"path": "res://sounds/jump/jump sound.ogg", "db": -6.0},
 }
 
 static var _cache: Dictionary = {}

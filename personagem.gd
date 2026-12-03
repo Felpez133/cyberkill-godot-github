@@ -158,6 +158,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("move_up") and not near_portal and not scripted_control:
 		if is_on_floor():
 			velocity.y = JUMP_VELOCITY * jump_multiplier
+			Sfx.play("player_jump")
 
 		elif touching_wall and PlayerData.has_wall_jump and wall_jump_timer <= 0.0:
 			var wall_normal := get_wall_normal()
@@ -171,6 +172,7 @@ func _physics_process(delta: float) -> void:
 				wall_jump_push_direction = wall_normal.x
 
 				did_wall_jump = true
+				Sfx.play("player_jump")
 				update_facing(wall_normal.x)
 
 	# DISPARO

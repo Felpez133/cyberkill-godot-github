@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://duysgwkalbka7" path="res://map-boss.tscn" id="2_nmjpi"]
 [ext_resource type="PackedScene" uid="uid://wu3redd6sy1a" path="res://Boss/boss_fb1.tscn" id="3_boss"]
 [ext_resource type="Script" uid="uid://dq6ilf06136j4" path="res://Boss/boss_arena.gd" id="4_arena"]
+[ext_resource type="AudioStream" uid="uid://7y6y5wpqq83o" path="res://sounds/boss/boss.mp3" id="7_7j8ne"]
 [ext_resource type="PackedScene" path="res://checkpoint.tscn" id="30_check"]
 [ext_resource type="Script" uid="uid://cw2pph1curcu2" path="res://Credits/ending_sequence.gd" id="70_ending"]
 
@@ -68,3 +69,9 @@ boss = NodePath("../Boss")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=1967120283]
 position = Vector2(999.5, 126)
 shape = SubResource("RectangleShape2D_bhunq")
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=1105056499]
+process_mode = 3
+stream = ExtResource("7_7j8ne")
+volume_db = 12.283
+autoplay = true

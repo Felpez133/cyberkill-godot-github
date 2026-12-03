@@ -1,9 +1,30 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://checkpoint.gd" id="1_check"]
+[ext_resource type="Texture2D" uid="uid://crt4cemfqd5cr" path="res://sprites/checkpoint/checkpoint.png" id="2_off"]
+[ext_resource type="Texture2D" uid="uid://cpl80eb201s44" path="res://sprites/checkpoint/checkpoint saved.png" id="3_on"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_check"]
-size = Vector2(42, 90)
+size = Vector2(60, 90)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_check"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_off")
+}],
+"loop": true,
+"name": &"inactive",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_on")
+}],
+"loop": true,
+"name": &"active",
+"speed": 5.0
+}]
 
 [sub_resource type="Gradient" id="Gradient_cyan"]
 offsets = PackedFloat32Array(0, 0.6, 1)
@@ -22,27 +43,15 @@ script = ExtResource("1_check")
 position = Vector2(0, -45)
 shape = SubResource("RectangleShape2D_check")
 
-[node name="Visual" type="Node2D" parent="."]
-
-[node name="Base" type="Polygon2D" parent="Visual"]
-color = Color(0.2, 0.22, 0.3, 1)
-polygon = PackedVector2Array(-12, 0, 12, 0, 8, -8, -8, -8)
-
-[node name="Pole" type="Polygon2D" parent="Visual"]
-color = Color(0.62, 0.66, 0.76, 1)
-polygon = PackedVector2Array(-3, -8, 3, -8, 3, -66, -3, -66)
-
-[node name="Board" type="Polygon2D" parent="Visual"]
-position = Vector2(0, -80)
-color = Color(0.95, 0.25, 0.3, 1)
-polygon = PackedVector2Array(-18, -14, 18, -14, 18, 14, -18, 14)
-
-[node name="Mark" type="Polygon2D" parent="Visual/Board"]
-color = Color(1, 1, 1, 0.9)
-polygon = PackedVector2Array(-7, 0, 0, -9, 7, 0, 0, 9)
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -51.2)
+scale = Vector2(0.4, 0.4)
+sprite_frames = SubResource("SpriteFrames_check")
+animation = &"inactive"
 
 [node name="Fireworks" type="Node2D" parent="."]
-position = Vector2(0, -80)
+position = Vector2(0, -58)
 
 [node name="Cyan" type="CPUParticles2D" parent="Fireworks"]
 emitting = false

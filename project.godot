@@ -25,6 +25,7 @@ PlayerData="*res://player_data.gd"
 GameSettings="*res://game_settings.gd"
 MusicManager="*res://music_manager.gd"
 InputHints="*res://systems/input_hints.gd"
+SceneTransition="*res://systems/scene_transition.gd"
 Narrator="*res://Narrator/narrator.gd"
 Dialogic="*uid://ds2q0uclmolvu"
 

@@ -1,5 +1,7 @@
 extends Area2D
 ## CHECKPOINT — placa estilo "Star Post" do Sonic (cena: checkpoint.tscn).
+## O visual é o AnimatedSprite2D da cena, com os sprites de sprites/checkpoint/ (checkpoint.png =
+## inativo, "checkpoint saved.png" = ativo). Para trocar a arte, substitua esses PNGs.
 ##
 ## Ao passar na frente da placa:
 ##  - o checkpoint é registrado em PlayerData (posição, cena e id);

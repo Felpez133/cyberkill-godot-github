@@ -31,4 +31,4 @@ func _on_body_exited(body: Node2D) -> void:
 
 func _on_button_pressed() -> void:
 	if character_inside != null:
-		get_tree().change_scene_to_file(target_scene)
+		SceneTransition.change_scene(target_scene)

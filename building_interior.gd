@@ -34,7 +34,6 @@ func _change_scene_with_fade(scene_path: String, duration: float) -> void:
 		push_error("Interior: a cena de destino não existe: " + scene_path)
 		return
 	transitioning = true
-	var tween := create_tween()
-	tween.tween_property(fade, "color:a", 1.0, duration)
-	await tween.finished
-	get_tree().change_scene_to_file(scene_path)
+	var ok: bool = await SceneTransition.change_scene(scene_path, duration)
+	if not ok:
+		transitioning = false

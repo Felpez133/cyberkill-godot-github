@@ -346,6 +346,7 @@ func _start_enrage() -> void:
 	state = State.ENRAGING
 	invulnerable = true
 	enrage_timer = ENRAGE_DURATION
+	Sfx.play("error") # som de erro só aqui: o boss entrando na fase 2
 	sprite.play(&"special")
 
 
@@ -381,7 +382,6 @@ func take_damage(amount: float) -> void:
 func _die() -> void:
 	state = State.DEAD
 	Sfx.play("boss_death")
-	Sfx.play("error")
 	invulnerable = true
 	climbing = false
 	if contact_area != null:

@@ -425,7 +425,8 @@ shape = SubResource("RectangleShape2D_sn0t7")
 [node name="EnemyVerity" parent="area bloquada" unique_id=562437635 instance=ExtResource("24_verity")]
 position = Vector2(-3492, 3078)
 
-[node name="AvisoPassagemSecreta" parent="." instance=ExtResource("90_passwarn")]
+[node name="AvisoPassagemSecreta" parent="." unique_id=1763778380 instance=ExtResource("90_passwarn")]
 position = Vector2(-134, 830)
-size = Vector2(420, 420)
 button = NodePath("../BotaoPassagemSecreta")
+size = Vector2(420, 420)
+

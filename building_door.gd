@@ -48,10 +48,10 @@ func _enter_building():
 
 	print("TENTANDO CARREGAR: ", interior_scene)
 
-	var result = get_tree().change_scene_to_file(interior_scene)
+	var ok: bool = await SceneTransition.change_scene(interior_scene)
 
-	if result != OK:
-		print("ERRO AO TROCAR DE CENA: ", result)
+	if not ok:
+		print("ERRO AO TROCAR DE CENA")
 		transitioning = false
 	else:
 		print("TROCA DE CENA SOLICITADA!")

@@ -13,9 +13,9 @@ func _on_world_pressed(index: int) -> void:
 		status_label.text = "Este mundo ainda está bloqueado."
 		return
 	if index == 1:
-		get_tree().change_scene_to_file("res://level_2.tscn")
+		SceneTransition.change_scene("res://level_2.tscn")
 		return
 	PlayerData.new_game()
-	get_tree().change_scene_to_file("res://node_2d.tscn")
+	SceneTransition.change_scene("res://node_2d.tscn")
 func _on_back_pressed() -> void:
 	get_tree().change_scene_to_file("res://Menu.tscn")

@@ -83,24 +83,8 @@ func say(lines: Array, id: String = "", force: bool = false) -> bool:
 		get_tree().paused = true
 	root.show()
 	Sfx.play("notification") # uma vez só, quando o diálogo da Punk aparece
-	_play_first_dialogue_error()
 	_next_line()
 	return true
-
-
-## Som de erro na PRIMEIRA fala da Punk no node_2d e no tutorial (volta a tocar em jogo novo).
-func _play_first_dialogue_error() -> void:
-	var scene := get_tree().current_scene
-	if scene == null:
-		return
-	var path := scene.scene_file_path.to_lower()
-	if path != "res://node_2d.tscn" and path != "res://tutorial.tscn":
-		return
-	var key := "sfx_error_" + path
-	if PlayerData.narration_seen.get(key, false):
-		return
-	PlayerData.narration_seen[key] = true
-	Sfx.play("error")
 
 
 func _next_line() -> void:

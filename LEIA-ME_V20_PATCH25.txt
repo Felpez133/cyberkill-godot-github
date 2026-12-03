@@ -1,0 +1,18 @@
+PATCH 25 — o que mudou
+
+SONS
+- Pulo do jogador: toca "player_jump" ao pular (espaço / X no controle) e no wall jump. (systems/sfx.gd, personagem.gd)
+- Som de erro ("error") removido dos diálogos da Punk. Agora toca SÓ quando o boss entra na fase 2 (boss_fb1.gd, _start_enrage). Não toca mais na morte do boss.
+- Som de hit dos inimigos (impact) mais baixo: -4 dB -> -9 dB (systems/sfx.gd, tabela SOUNDS).
+
+CHECKPOINT
+- checkpoint.tscn agora usa os sprites de sprites/checkpoint/ (checkpoint.png = inativo, "checkpoint saved.png" = salvo) em vez da placa desenhada por código. Escala 0.4, pé do sprite na origem.
+
+MÚSICA
+- Removidos os AudioStreamPlayer2D com a música de fundo de node_2d, level-1-cut e Level01Entrance (a música já é tocada pelo MusicManager, que não pausa com o diálogo da Punk e não reinicia ao trocar de cena).
+- level_2: o AudioStreamPlayer2D existente (boss.mp3) ficou com process_mode = Sempre, para não pausar no diálogo.
+
+TRANSIÇÃO
+- Novo autoload SceneTransition (systems/scene_transition.gd): escurece, troca de cena e clareia.
+- Usado em: porta do prédio (building_door.gd), portais de fase (portal.gd), Level01Entrace.gd, portas do interior do prédio (building_interior.gd) e seletor de mundos (world_select.gd).
+- Uso em outros scripts: SceneTransition.change_scene("res://cena.tscn")

@@ -1,28 +1,25 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bdxn4ilmpc7a3"]
 
-[ext_resource type="Script" path="res://Interior/interior_door.gd" id="1_door"]
-[ext_resource type="Texture2D" path="res://sprites/portal/portals.png" id="2_tex"]
+[ext_resource type="Script" uid="uid://yr1qxca4xedw" path="res://Interior/interior_door.gd" id="1_door"]
+[ext_resource type="Texture2D" uid="uid://bkqs4csyqcut3" path="res://sprites/portal/portal 1.png" id="2_tglib"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_portal"]
 size = Vector2(100, 150)
 
-[node name="InteriorPortal" type="Area2D"]
+[node name="InteriorPortal" type="Area2D" unique_id=1519165617]
 collision_layer = 0
-collision_mask = 1
 script = ExtResource("1_door")
-title = "FASE"
-prompt_text = "{interact}  —  ENTRAR"
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-scale = Vector2(1.15, 1.15)
-texture = ExtResource("2_tex")
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1398590714]
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("2_tglib")
 region_enabled = true
 region_rect = Rect2(0, 0, 128, 128)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1816914613]
 shape = SubResource("RectangleShape2D_portal")
 
-[node name="TitleLabel" type="Label" parent="."]
+[node name="TitleLabel" type="Label" parent="." unique_id=571366728]
 offset_left = -115.0
 offset_top = -112.0
 offset_right = 115.0
@@ -31,11 +28,11 @@ theme_override_colors/font_color = Color(0.45, 0.95, 1, 1)
 theme_override_font_sizes/font_size = 16
 text = "FASE"
 
-[node name="PromptLabel" type="Label" parent="."]
-offset_left = -65.0
-offset_top = 82.0
-offset_right = 65.0
-offset_bottom = 104.0
+[node name="PromptLabel" type="Label" parent="." unique_id=418881852]
+offset_left = -44.0
+offset_top = -55.0
+offset_right = 103.0
+offset_bottom = -33.0
 theme_override_colors/font_color = Color(1, 0.82, 0.25, 1)
 theme_override_font_sizes/font_size = 14
 text = "{interact}  —  ENTRAR"
