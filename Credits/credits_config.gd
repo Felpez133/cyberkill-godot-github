@@ -12,12 +12,12 @@ extends RefCounted
 ## Para adicionar alguém: coloque mais um texto em "names". Para criar uma função nova:
 ## copie uma linha inteira { ... } e mude o "role" e os "names".
 const ENTRIES: Array[Dictionary] = [
-	{"role": "Desenvolvido por", "names": ["[NOME DO GRUPO]"]},
-	{"role": "Programação", "names": ["[NOME]"]},
-	{"role": "Arte", "names": ["[NOME]"]},
-	{"role": "Animações", "names": ["[NOME]"]},
-	{"role": "Design", "names": ["[NOME]"]},
-	{"role": "Agradecimentos especiais", "names": ["[NOME]", "[NOME]"]},
+	{"role": "Desenvolvido por", "grupo cyberkill": ["cyberkill"]},
+	{"role": "Programação", "Felipe": ["[NOME]"]},
+	{"role": "Arte", "João": ["[NOME]"]},
+	{"role": "Roteiro", "Leonardo e Giovane": ["[NOME]"]},
+	{"role": "Musica", "Davi": ["[NOME]"]},
+	{"role": "Agradecimentos especiais", "Miguel Beltran": ["[NOME]", "[NOME]"]},
 ]
 
 ## Tela final de agradecimento.
